@@ -24,6 +24,7 @@
   /* ---- Color system (DESIGN.md) ---- */
   --color-ink: #171717; /* primary / headings / body on light */
   --color-on-primary: #ffffff;
+  --color-primary-hover: #000000; /* primary button hover — darkens ink on light */
   --color-body: #4d4d4d; /* secondary text */
   --color-mute: #6e6e6e; /* lowest-priority text, placeholders — AA on canvas */
   --color-hairline: #ebebeb; /* 1px dividers, borders */
@@ -136,6 +137,9 @@
   /* Text */
   --color-ink: #ededed; /* primary / headings / body on dark */
   --color-on-primary: #0a0a0a; /* text on the now-light primary button */
+  /* Hover lifts the light button toward pure white rather than to black,
+     so the dark on-primary text keeps its contrast. */
+  --color-primary-hover: #ffffff;
   --color-body: #a1a1a1; /* secondary text — ~7.6:1 on canvas-soft */
   --color-mute: #8a8a8a; /* lowest priority / placeholders — ~5:1 on inputs */
   --color-hairline: #2a2a2a; /* 1px dividers, borders */
@@ -292,7 +296,7 @@
     color: var(--color-on-primary);
   }
   .btn-primary:hover {
-    background-color: #000000;
+    background-color: var(--color-primary-hover);
   }
   .btn-secondary {
     background-color: var(--color-canvas);

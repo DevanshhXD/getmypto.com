@@ -23,6 +23,8 @@ interface Props {
   prefix?: string;
   suffix?: string;
   inputmode?: string;
+  /** Marks the field as required for the controller's validation gate. */
+  required?: boolean;
 }
 
 const {
@@ -39,6 +41,7 @@ const {
   prefix,
   suffix,
   inputmode = 'decimal',
+  required = false,
 } = Astro.props;
 ---
 
@@ -67,6 +70,8 @@ const {
           step={step}
           inputmode={inputmode as any}
           data-calc-input
+          required={required || undefined}
+          aria-required={required ? 'true' : undefined}
           autocomplete="off"
         />
         {suffix && <span class="affix suffix">{suffix}</span>}

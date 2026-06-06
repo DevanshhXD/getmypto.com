@@ -28,6 +28,7 @@ const rateTypeOptions = [
       placeholder="e.g. 5"
       min={0}
       step="0.5"
+      required
       hint="Enter the amount, then pick the unit on the right."
     />
     <Field
@@ -59,6 +60,7 @@ const rateTypeOptions = [
       min={0}
       step="0.01"
       prefix="$"
+      required
       hint="Hourly rate, or annual salary if selected (÷ 2,080 hrs)."
     />
     <Field

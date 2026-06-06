@@ -174,6 +174,47 @@ function breakdownText(bd: { weeks: number; days: number; hours: number }): stri
 }
 
 /* ---------------------------------------------------------------------------
+ * Validation
+ * ------------------------------------------------------------------------- */
+
+/**
+ * Are all REQUIRED fields present and valid?
+ *
+ * Only fields marked `required` (via the Field component) gate the results.
+ * Optional fields — carryover, tax rate, hours-per-day — keep their documented
+ * defaults and never block. We check emptiness, numeric parseability, and
+ * min/max bounds by hand rather than via the Constraint Validation API so that
+ * `step` mismatches (e.g. a decimal in a step="1" field) don't count as
+ * invalid — those are legitimate values the math handles fine.
+ */
+function requiredFieldsValid(form: HTMLFormElement): boolean {
+  const els = Array.from(
+    form.querySelectorAll<HTMLInputElement | HTMLSelectElement>(
+      '[data-calc-input]',
+    ),
+  );
+  for (const el of els) {
+    const required =
+      el.hasAttribute('required') || el.getAttribute('aria-required') === 'true';
+    if (!required) continue;
+
+    const raw = (el.value ?? '').trim();
+    if (raw === '') return false;
+    // Selects always carry a value, so a non-empty value is enough.
+    if (el instanceof HTMLSelectElement) continue;
+
+    const n = parseFloat(raw);
+    if (!Number.isFinite(n)) return false;
+
+    const min = el.getAttribute('min');
+    if (min !== null && min !== '' && n < parseFloat(min)) return false;
+    const max = el.getAttribute('max');
+    if (max !== null && max !== '' && n > parseFloat(max)) return false;
+  }
+  return true;
+}
+
+/* ---------------------------------------------------------------------------
  * Wire-up
  * ------------------------------------------------------------------------- */
 
@@ -184,25 +225,84 @@ function initForm(form: HTMLFormElement): void {
   if (!handler) return;
 
   const shell = form.closest('.calc-shell') ?? form.parentElement ?? form;
+  const body = shell.querySelector<HTMLElement>('[data-calc-body]');
+  const updated = shell.querySelector<HTMLElement>('[data-calc-updated]');
+
+  // Flips true on the first successful calculation. Until then no math runs
+  // and no live updates fire — the panel stays in its empty state.
+  let hasCalculated = false;
 
   const run = () => handler(readFields(form), shell);
 
-  // Live recalculation — gated on the "done" state, so editing a field never
-  // triggers math before the first Calculate click.
+  // A very subtle opacity pulse on the featured card for live updates. Restart
+  // the CSS animation by removing the class, forcing reflow, then re-adding.
+  const pulse = () => {
+    if (!body) return;
+    body.classList.remove('is-updating');
+    void body.offsetWidth;
+    body.classList.add('is-updating');
+  };
+
+  // First successful calculation: compute, reveal with the one-shot animation,
+  // and surface the "updated instantly" affordance.
+  const firstReveal = () => {
+    run();
+    hasCalculated = true;
+    shell.setAttribute('data-calc-state', 'done');
+    if (updated) updated.hidden = false;
+    shell.classList.add('is-first-reveal');
+    // Remove once the reveal has fully played (longest staggered item ends
+    // ~0.3s in) so later updates never replay it.
+    window.setTimeout(() => shell.classList.remove('is-first-reveal'), 360);
+  };
+
+  // Live recalculation after the first calc. If a required field is empty or
+  // invalid, drop to the incomplete state instead of leaving stale results.
   const liveRun = () => {
-    if (shell.getAttribute('data-calc-state') === 'done') run();
+    if (!hasCalculated) return;
+    if (requiredFieldsValid(form)) {
+      run();
+      shell.setAttribute('data-calc-state', 'done');
+      pulse();
+    } else {
+      shell.setAttribute('data-calc-state', 'incomplete');
+    }
   };
   form.addEventListener('input', liveRun);
   form.addEventListener('change', liveRun);
 
-  // First calculation fires only on submit (Calculate click or Enter in a
-  // field). Compute first, then flip to "done" so populated results reveal.
-  // Nothing is computed or displayed on page load.
+  // The first calculation fires only on submit (Calculate click or Enter).
+  // Nothing is computed or displayed on page load. If required fields are
+  // missing on that first click we stay on the empty prompt rather than
+  // computing with substituted zeros.
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    run();
-    shell.setAttribute('data-calc-state', 'done');
+    if (!requiredFieldsValid(form)) {
+      if (hasCalculated) shell.setAttribute('data-calc-state', 'incomplete');
+      // Pre-first-calc: stay on the empty prompt; nudge the first invalid
+      // required field so the user knows where to look.
+      else focusFirstInvalid(form);
+      return;
+    }
+    firstReveal();
   });
+}
+
+/** Focus the first empty/invalid required field (used on a blocked submit). */
+function focusFirstInvalid(form: HTMLFormElement): void {
+  const els = Array.from(
+    form.querySelectorAll<HTMLInputElement | HTMLSelectElement>(
+      '[data-calc-input]',
+    ),
+  );
+  for (const el of els) {
+    const required =
+      el.hasAttribute('required') || el.getAttribute('aria-required') === 'true';
+    if (required && (el.value ?? '').trim() === '') {
+      el.focus();
+      return;
+    }
+  }
 }
 
 function init(): void {

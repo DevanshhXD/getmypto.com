@@ -48,10 +48,31 @@ const { calcId, formTitle = 'Enter your details', note } = Astro.props;
       <p class="empty-text">Enter your details and click Calculate to see your results.</p>
     </div>
 
+    <!-- Incomplete state — shown after the first calculation if a required
+         field becomes empty or invalid. Replaces the (now stale) results. -->
+    <div class="calc-incomplete" data-calc-incomplete>
+      <span class="empty-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 8v5M12 16.5v.01" />
+          <circle cx="12" cy="12" r="9" />
+        </svg>
+      </span>
+      <p class="empty-title">Add a little more detail</p>
+      <p class="empty-text">Fill in every required field with a valid value and your results will update here automatically.</p>
+    </div>
+
     <!-- Results — revealed once the user calculates -->
     <div class="calc-results-body" data-calc-body>
       <slot name="results" />
     </div>
+
+    <!-- Live-update affordance — appears after the first calculation -->
+    <p class="calc-updated" data-calc-updated hidden>
+      <svg class="calc-updated-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 13l4 4L19 7" />
+      </svg>
+      Updated instantly — edits recalculate automatically
+    </p>
   </aside>
 </div>
 
@@ -94,8 +115,9 @@ const { calcId, formTitle = 'Enter your details', note } = Astro.props;
     background-color: var(--color-canvas-soft);
   }
 
-  /* Empty state */
-  .calc-empty {
+  /* Empty + incomplete share the centered-placeholder layout */
+  .calc-empty,
+  .calc-incomplete {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -104,6 +126,10 @@ const { calcId, formTitle = 'Enter your details', note } = Astro.props;
     min-height: 240px;
     padding: 24px 16px;
     gap: 6px;
+  }
+  /* Both placeholders are hidden by default; the state machine reveals one. */
+  .calc-incomplete {
+    display: none;
   }
   .empty-icon {
     display: grid;
@@ -116,13 +142,18 @@ const { calcId, formTitle = 'Enter your details', note } = Astro.props;
     box-shadow: var(--shadow-hairline);
     color: var(--color-mute);
   }
+  /* The incomplete state leans on the warning hue to read as "needs input",
+     not "error" — kept gentle so it never feels alarming. */
+  .calc-incomplete .empty-icon {
+    color: var(--color-warning-deep);
+  }
   .empty-title {
     font-size: var(--text-body-md);
     font-weight: 600;
     color: var(--color-ink);
   }
   .empty-text {
-    max-width: 30ch;
+    max-width: 32ch;
     font-size: var(--text-body-sm);
     line-height: 1.5;
     color: var(--color-mute);
@@ -135,40 +166,67 @@ const { calcId, formTitle = 'Enter your details', note } = Astro.props;
     gap: 10px;
   }
 
-  /* State machine driven by calc-controller.ts */
-  .calc-shell[data-calc-state='done'] .calc-empty {
+  /* "Updated instantly" affordance — hidden until the first calculation */
+  .calc-updated {
     display: none;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    font-size: var(--text-caption);
+    line-height: 1.4;
+    color: var(--color-mute);
+  }
+  .calc-updated[hidden] {
+    display: none;
+  }
+  .calc-updated-check {
+    flex: none;
+    color: var(--color-success);
+  }
+
+  /* ---- State machine driven by calc-controller.ts ----
+     States: empty (initial) · done (valid results) · incomplete (stale-guard) */
+  .calc-shell[data-calc-state='done'] .calc-empty,
+  .calc-shell[data-calc-state='incomplete'] .calc-empty {
+    display: none;
+  }
+  .calc-shell[data-calc-state='incomplete'] .calc-incomplete {
+    display: flex;
   }
   .calc-shell[data-calc-state='done'] .calc-results-body {
     display: grid;
-    animation: calc-reveal 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
-  /* Gentle stagger on the first reveal */
-  .calc-shell[data-calc-state='done'] .calc-results-body > * {
-    animation: calc-reveal-item 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  /* Show the live-update note once results exist (done state only) */
+  .calc-shell[data-calc-state='done'] .calc-updated:not([hidden]) {
+    display: flex;
   }
-  .calc-shell[data-calc-state='done'] .calc-results-body > :nth-child(2) {
-    animation-delay: 0.05s;
+
+  /* First reveal only: fade + slight upward motion (~180ms). The controller
+     adds .is-first-reveal once, then removes it, so later updates never
+     replay this — subsequent recalcs are a subtle pulse instead. */
+  .calc-shell.is-first-reveal .calc-results-body {
+    animation: calc-reveal 0.18s ease-out both;
   }
-  .calc-shell[data-calc-state='done'] .calc-results-body > :nth-child(3) {
-    animation-delay: 0.09s;
+  .calc-shell.is-first-reveal .calc-results-body > * {
+    animation: calc-reveal-item 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
-  .calc-shell[data-calc-state='done'] .calc-results-body > :nth-child(4) {
-    animation-delay: 0.13s;
+  .calc-shell.is-first-reveal .calc-results-body > :nth-child(2) {
+    animation-delay: 0.04s;
   }
-  .calc-shell[data-calc-state='done'] .calc-results-body > :nth-child(n + 5) {
-    animation-delay: 0.17s;
+  .calc-shell.is-first-reveal .calc-results-body > :nth-child(3) {
+    animation-delay: 0.07s;
+  }
+  .calc-shell.is-first-reveal .calc-results-body > :nth-child(n + 4) {
+    animation-delay: 0.1s;
+  }
+
+  /* Subtle live-update pulse on the featured card — re-triggered by the
+     controller toggling .is-updating. Just a gentle opacity dip, no motion. */
+  .calc-results-body.is-updating > :global(.stat.featured) {
+    animation: calc-pulse 0.16s ease-out;
   }
 
   @keyframes calc-reveal {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-  @keyframes calc-reveal-item {
     from {
       opacity: 0;
       transform: translateY(8px);
@@ -178,9 +236,28 @@ const { calcId, formTitle = 'Enter your details', note } = Astro.props;
       transform: translateY(0);
     }
   }
+  @keyframes calc-reveal-item {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes calc-pulse {
+    from {
+      opacity: 0.72;
+    }
+    to {
+      opacity: 1;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .calc-shell[data-calc-state='done'] .calc-results-body,
-    .calc-shell[data-calc-state='done'] .calc-results-body > * {
+    .calc-shell.is-first-reveal .calc-results-body,
+    .calc-shell.is-first-reveal .calc-results-body > *,
+    .calc-results-body.is-updating > :global(.stat.featured) {
       animation: none;
     }
   }

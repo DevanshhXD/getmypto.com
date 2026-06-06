@@ -24,6 +24,7 @@ const rateTypeOptions = [
       min={0}
       step="1"
       suffix="hrs"
+      required
       hint="The PTO balance you'd cash out. 40 hrs = 5 days."
     />
     <Field
@@ -39,6 +40,7 @@ const rateTypeOptions = [
       min={0}
       step="0.01"
       prefix="$"
+      required
       hint="Hourly rate, or annual salary if selected (÷ 2,080 hrs)."
     />
     <Field

@@ -54,29 +54,69 @@ const { label, outKey, fallback = '—', featured = false, hint } = Astro.props;
     color: var(--color-mute);
   }
 
-  /* ---- Featured hero result ---- */
+  /* ---- Featured hero result ----
+     A toned-down echo of the homepage hero mesh-gradient: the same brand
+     palette layered under a dark overlay so the card reads as a single deep,
+     tinted surface. Text is fixed white in both themes because the surface is
+     always dark — guaranteeing strong, theme-independent contrast. */
   .featured {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     grid-column: 1 / -1;
     gap: 8px;
     padding: 22px 24px;
     border-radius: var(--radius-lg);
-    background-color: var(--color-ink);
-    box-shadow: none;
+    /* Deep base under the gradient, so any thin spot still backs white text. */
+    background-color: #0c1322;
+    background-image:
+      /* Dark overlay on top — keeps the gradient subtle and text legible. */
+      linear-gradient(
+        135deg,
+        rgba(9, 11, 20, 0.52) 0%,
+        rgba(9, 11, 20, 0.78) 100%
+      ),
+      radial-gradient(
+        at 18% 22%,
+        color-mix(in oklab, var(--color-grad-develop-start) 52%, transparent) 0px,
+        transparent 55%
+      ),
+      radial-gradient(
+        at 80% 12%,
+        color-mix(in oklab, var(--color-grad-develop-end) 42%, transparent) 0px,
+        transparent 50%
+      ),
+      radial-gradient(
+        at 62% 62%,
+        color-mix(in oklab, var(--color-grad-preview-end) 40%, transparent) 0px,
+        transparent 50%
+      ),
+      radial-gradient(
+        at 26% 80%,
+        color-mix(in oklab, var(--color-grad-preview-start) 36%, transparent) 0px,
+        transparent 55%
+      ),
+      radial-gradient(
+        at 90% 78%,
+        color-mix(in oklab, var(--color-grad-ship-end) 30%, transparent) 0px,
+        transparent 50%
+      );
+    box-shadow: var(--shadow-subtle);
   }
   .featured .stat-label {
     font-size: var(--text-body-sm);
     font-weight: 500;
-    color: color-mix(in srgb, var(--color-on-primary) 68%, transparent);
+    color: rgba(255, 255, 255, 0.74);
   }
   .featured .stat-value {
     margin-top: 0;
     font-size: clamp(34px, 7vw, 44px);
     line-height: 1.02;
     letter-spacing: -1.6px;
-    color: var(--color-on-primary);
+    color: #ffffff;
   }
   .featured .stat-hint {
     font-size: var(--text-caption);
-    color: color-mix(in srgb, var(--color-on-primary) 58%, transparent);
+    color: rgba(255, 255, 255, 0.62);
   }
 </style>
