@@ -243,6 +243,23 @@ function initForm(form: HTMLFormElement): void {
     body.classList.add('is-updating');
   };
 
+  const results = shell.querySelector<HTMLElement>('.calc-results');
+
+  // On mobile the results panel stacks BELOW the whole form, so a first
+  // calculation produces no on-screen change without scrolling. When the
+  // layout is stacked (the inverse of the shell's 720px two-column
+  // breakpoint), bring the results into view so the state change is visible.
+  // Skipped on desktop, where the panel sits beside the form already in view.
+  const revealResultsOnMobile = () => {
+    if (!results) return;
+    if (window.matchMedia('(min-width: 720px)').matches) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    results.scrollIntoView({
+      behavior: reduce ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  };
+
   // First successful calculation: compute, reveal with the one-shot animation,
   // and surface the "updated instantly" affordance.
   const firstReveal = () => {
@@ -254,6 +271,7 @@ function initForm(form: HTMLFormElement): void {
     // Remove once the reveal has fully played (longest staggered item ends
     // ~0.3s in) so later updates never replay it.
     window.setTimeout(() => shell.classList.remove('is-first-reveal'), 360);
+    revealResultsOnMobile();
   };
 
   // Live recalculation after the first calc. If a required field is empty or

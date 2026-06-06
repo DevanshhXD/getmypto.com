@@ -58,6 +58,20 @@
   --color-grad-ship-start: #ff4d4d;
   --color-grad-ship-end: #f9cb28;
 
+  /* ---- Brand signature gradient ----
+     The single canonical brand gradient, reused for logo accents and any
+     small branded surface. Diagonal blue → violet → pink, the same hue path
+     the mesh backdrop traces. Self-contained (theme-independent) so it reads
+     identically in light and dark. */
+  --brand-gradient: linear-gradient(
+    135deg,
+    var(--color-grad-develop-start) 0%,
+    var(--color-grad-preview-start) 55%,
+    var(--color-highlight-pink) 100%
+  );
+  /* Soft branded glow paired with the gradient (violet-biased, low opacity). */
+  --brand-glow: 0 2px 10px -2px color-mix(in srgb, var(--color-grad-preview-start) 55%, transparent);
+
   /* ---- Radius scale ---- */
   --radius-xs: 4px;
   --radius-sm: 6px;
@@ -506,5 +520,45 @@
       at 88% 70%,
       color-mix(in oklab, var(--color-grad-ship-end) 24%, transparent) 0px,
       transparent 45%
+    );
+}
+
+/* Deep tinted mesh panel — a solid surface (always dark, theme-independent)
+   carrying the brand mesh under a dark overlay so white text stays legible.
+   Shared by the homepage CTA band and the featured result card so the brand
+   gradient family reads identically across both. */
+@utility mesh-panel {
+  background-color: #0c1322;
+  background-image:
+    /* Dark overlay on top — keeps the gradient subtle and text legible. */
+    linear-gradient(
+      135deg,
+      rgba(9, 11, 20, 0.52) 0%,
+      rgba(9, 11, 20, 0.78) 100%
+    ),
+    radial-gradient(
+      at 18% 22%,
+      color-mix(in oklab, var(--color-grad-develop-start) 52%, transparent) 0px,
+      transparent 55%
+    ),
+    radial-gradient(
+      at 80% 12%,
+      color-mix(in oklab, var(--color-grad-develop-end) 42%, transparent) 0px,
+      transparent 50%
+    ),
+    radial-gradient(
+      at 62% 62%,
+      color-mix(in oklab, var(--color-grad-preview-end) 40%, transparent) 0px,
+      transparent 50%
+    ),
+    radial-gradient(
+      at 26% 80%,
+      color-mix(in oklab, var(--color-grad-preview-start) 36%, transparent) 0px,
+      transparent 55%
+    ),
+    radial-gradient(
+      at 90% 78%,
+      color-mix(in oklab, var(--color-grad-ship-end) 30%, transparent) 0px,
+      transparent 50%
     );
 }

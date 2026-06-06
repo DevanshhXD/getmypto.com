@@ -1,0 +1,24 @@
+---
+/**
+ * 404 — page not found. Static build emits this to `404.html`, which most
+ * hosts serve automatically for unmatched routes. Noindexed.
+ */
+import Layout from '../layouts/Layout.astro';
+import ErrorPage from '../components/ErrorPage.astro';
+import { SITE } from '../data/site';
+---
+
+<Layout
+  title={`Page Not Found — ${SITE.name}`}
+  description="The page you're looking for isn't here. Head back to the PTO calculators."
+  noindex={true}
+>
+  <ErrorPage
+    code="404"
+    headline="Looks like someone took PTO."
+    text="The page you're looking for isn't here. Maybe it used up its vacation days, or maybe the URL is wrong."
+  >
+    <a slot="actions" href="/pto-calculator" class="btn btn-primary btn-lg">Calculate PTO</a>
+    <a slot="actions" href="/calculators" class="btn btn-secondary btn-lg">View all calculators</a>
+  </ErrorPage>
+</Layout>

@@ -1,0 +1,134 @@
+---
+/**
+ * Shared error-page shell (404 / 500). Centered, mesh-gradient backdrop,
+ * branded calendar mark, gradient status code, headline + supporting copy,
+ * and an `actions` slot for the CTAs. Pure CSS — no per-page JS.
+ */
+interface Props {
+  /** Status code shown as the large display numeral (e.g. "404"). */
+  code: string;
+  headline: string;
+  text: string;
+}
+const { code, headline, text } = Astro.props;
+---
+
+<section class="error">
+  <div class="error-mesh mesh-gradient" aria-hidden="true"></div>
+  <div class="container-page error-inner">
+    <span class="error-mark" aria-hidden="true">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 2v3M16 2v3M3.5 9h17" />
+        <rect x="3.5" y="5" width="17" height="16" rx="2.5" />
+        <path d="M9 14l2 2 4-4" />
+      </svg>
+    </span>
+
+    <p class="error-code" aria-hidden="true">{code}</p>
+    <h1 class="error-headline">{headline}</h1>
+    <p class="error-text">{text}</p>
+
+    <div class="error-actions">
+      <slot name="actions" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .error {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    /* Fill the viewport below the 64px header so the content sits centered
+       on tall screens, with comfortable breathing room on short ones. */
+    min-height: calc(100vh - 64px);
+    display: grid;
+    place-items: center;
+    padding-block: 72px;
+    text-align: center;
+  }
+  .error-mesh {
+    position: absolute;
+    inset: -25% -10% auto -10%;
+    height: 480px;
+    z-index: -1;
+    opacity: 0.9;
+    filter: blur(8px);
+    -webkit-mask-image: radial-gradient(
+      ellipse 70% 70% at 50% 28%,
+      #000 0%,
+      transparent 75%
+    );
+    mask-image: radial-gradient(
+      ellipse 70% 70% at 50% 28%,
+      #000 0%,
+      transparent 75%
+    );
+  }
+  .error-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .error-mark {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-lg);
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 45%),
+      var(--brand-gradient);
+    color: #ffffff;
+    box-shadow:
+      var(--brand-glow),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  }
+  .error-code {
+    margin-top: 28px;
+    font-size: 96px;
+    line-height: 1;
+    letter-spacing: -4px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    /* Brand gradient as text fill; falls back to ink if clip is unsupported. */
+    color: var(--color-ink);
+    background-image: var(--brand-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .error-headline {
+    margin-top: 12px;
+    font-size: var(--text-display-lg);
+    line-height: 40px;
+    letter-spacing: -1.28px;
+    max-width: 18ch;
+  }
+  .error-text {
+    margin-top: 16px;
+    max-width: 48ch;
+    color: var(--color-body);
+    font-size: var(--text-body-lg);
+    line-height: 1.5;
+  }
+  .error-actions {
+    margin-top: 32px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+  }
+
+  @media (min-width: 768px) {
+    .error-code {
+      font-size: 128px;
+      letter-spacing: -6px;
+    }
+  }
+  @media (max-width: 480px) {
+    .error-actions :global(.btn) {
+      width: 100%;
+    }
+  }
+</style>

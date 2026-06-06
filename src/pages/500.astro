@@ -1,0 +1,32 @@
+---
+/**
+ * 500 — server error. In a static build Astro emits this to `500.html`, which
+ * hosts serve when a request fails server-side. Noindexed. The "Try again"
+ * action reloads the current URL via a tiny inline script (a real <button>
+ * so it stays keyboard- and screen-reader-accessible).
+ */
+import Layout from '../layouts/Layout.astro';
+import ErrorPage from '../components/ErrorPage.astro';
+import { SITE } from '../data/site';
+---
+
+<Layout
+  title={`Something Went Wrong — ${SITE.name}`}
+  description="Something unexpected happened on our end. Give us a moment, or try again."
+  noindex={true}
+>
+  <ErrorPage
+    code="500"
+    headline="Our server called in sick."
+    text="Something unexpected happened behind the scenes. Give us a moment, or try again."
+  >
+    <button slot="actions" type="button" class="btn btn-primary btn-lg" data-retry>Try again</button>
+    <a slot="actions" href="/" class="btn btn-secondary btn-lg">Go home</a>
+  </ErrorPage>
+
+  <script is:inline>
+    document.querySelector('[data-retry]')?.addEventListener('click', function () {
+      window.location.reload();
+    });
+  </script>
+</Layout>

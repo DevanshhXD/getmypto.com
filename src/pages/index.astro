@@ -149,8 +149,8 @@ const features = [
     </div>
   </section>
 
-  <!-- Dark CTA band -->
-  <section class="cta-band">
+  <!-- Brand-mesh CTA band -->
+  <section class="cta-band mesh-panel">
     <div class="container-page cta-inner">
       <h2>Know exactly where your time off stands.</h2>
       <p>Start with the PTO Calculator, or browse all six free tools.</p>
@@ -284,13 +284,15 @@ const features = [
     max-width: 56ch;
   }
 
-  /* CTA band */
+  /* CTA band — carries the shared `mesh-panel` brand surface (always a deep,
+     tinted dark in both themes), so all foreground colors are fixed white and
+     theme-independent to keep contrast high. */
   .cta-band {
     margin-top: 32px;
-    background-color: var(--color-ink);
-    color: var(--color-on-primary);
+    color: #ffffff;
     border-radius: var(--radius-xl);
     margin-inline: 24px;
+    box-shadow: var(--shadow-subtle);
   }
   .cta-inner {
     padding-block: 72px;
@@ -305,7 +307,7 @@ const features = [
   }
   .cta-band p {
     margin-top: 14px;
-    color: color-mix(in srgb, var(--color-on-primary) 72%, transparent);
+    color: rgba(255, 255, 255, 0.72);
     font-size: var(--text-body-lg);
   }
   .cta-row {
@@ -315,15 +317,43 @@ const features = [
     gap: 12px;
     justify-content: center;
   }
+  /* Primary action: a fixed light button with dark text so it stays high-
+     contrast on the always-dark panel in both themes (the themed
+     .btn-secondary would otherwise go dark-on-dark in dark mode). */
+  .cta-band .btn-secondary {
+    background-color: #ffffff;
+    color: #0a0a0a;
+    box-shadow: none;
+  }
+  .cta-band .btn-secondary:hover {
+    background-color: rgba(255, 255, 255, 0.88);
+  }
   .cta-ghost {
     background-color: transparent;
-    color: var(--color-on-primary);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-on-primary) 28%, transparent);
+    color: #ffffff;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
   }
   .cta-ghost:hover {
-    background-color: color-mix(in srgb, var(--color-on-primary) 10%, transparent);
+    background-color: rgba(255, 255, 255, 0.1);
   }
 
+  @media (max-width: 640px) {
+    .grid-section {
+      padding-block: 48px 40px;
+    }
+    .feature-grid {
+      padding: 24px;
+      gap: 20px;
+    }
+    /* Match the CTA band's side inset to the page container gutter so it
+       never overflows the viewport on the narrowest phones. */
+    .cta-band {
+      margin-inline: 16px;
+    }
+    .cta-inner {
+      padding-block: 48px;
+    }
+  }
   @media (min-width: 640px) {
     .calc-grid {
       grid-template-columns: repeat(2, 1fr);

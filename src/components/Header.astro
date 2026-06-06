@@ -80,6 +80,10 @@ const isActive = (href: string) =>
   (function () {
     var root = document.documentElement;
     var toggles = document.querySelectorAll('[data-theme-toggle]');
+    var meta = document.getElementById('theme-color-meta');
+
+    // Match the canvas-soft page background for each theme.
+    var CHROME = { dark: '#0a0a0a', light: '#ffffff' };
 
     function label(theme) {
       return theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
@@ -89,6 +93,7 @@ const isActive = (href: string) =>
         btn.setAttribute('aria-label', label(theme));
         btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
       });
+      if (meta) meta.setAttribute('content', CHROME[theme]);
     }
 
     var current = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
@@ -145,8 +150,16 @@ const isActive = (href: string) =>
     width: 30px;
     height: 30px;
     border-radius: var(--radius-md);
-    background-color: var(--color-ink);
-    color: var(--color-on-primary);
+    /* Branded gradient fill + soft glow (single source of truth in global.css).
+       The icon stays white over it, so the mark reads identically in both
+       themes. A faint inset top-edge highlight adds a premium, lit feel. */
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 45%),
+      var(--brand-gradient);
+    color: #ffffff;
+    box-shadow:
+      var(--brand-glow),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.12);
   }
 
   /* Desktop nav */

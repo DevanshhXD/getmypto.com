@@ -116,6 +116,19 @@ const structuredData = [
   :global(html[data-theme='dark']) .calc-mesh {
     opacity: 0.3;
   }
+  /* Mobile/tablet: the desktop opacity reads too faint on smaller viewports,
+     so lift it at narrower breakpoints only. Desktop (≥768px) keeps the tuned
+     values above. The radial mask still fades the gradient out before it
+     reaches the calculator, so readability is unaffected. */
+  @media (max-width: 767px) {
+    .calc-mesh {
+      opacity: 0.62;
+      height: 380px;
+    }
+    :global(html[data-theme='dark']) .calc-mesh {
+      opacity: 0.46;
+    }
+  }
   .calc-h1 {
     margin-top: 20px;
     font-size: var(--text-display-lg);

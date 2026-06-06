@@ -276,4 +276,21 @@ const { calcId, formTitle = 'Enter your details', note } = Astro.props;
       top: 84px;
     }
   }
+
+  /* ---- Narrow phones (≤400px) ----
+     The secondary stat tiles pair up by default, which gets cramped on the
+     smallest screens. Drop to a single column and tighten the card padding
+     so values stay readable without horizontal squeeze. Desktop (≥720px)
+     is unaffected — it overrides the grid above. */
+  @media (max-width: 400px) {
+    .calc-form {
+      padding: 20px;
+    }
+    .calc-results {
+      padding: 16px;
+    }
+    .calc-results-body {
+      grid-template-columns: 1fr;
+    }
+  }
 </style>

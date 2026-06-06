@@ -51,30 +51,40 @@ const fullTitle = title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
     <!--
       Theme bootstrap — runs synchronously before first paint to set the
       stored theme on <html>, preventing a flash of the wrong theme (FOUC).
-      Light + dark only; default is light when no preference is stored.
+      Light + dark only; the system preference is intentionally ignored.
+      Default is DARK for first-time visitors; a stored choice always wins.
     -->
     <script is:inline>
       (function () {
         try {
           var stored = localStorage.getItem('theme');
-          var theme = stored === 'dark' || stored === 'light' ? stored : 'light';
+          var theme = stored === 'light' || stored === 'dark' ? stored : 'dark';
           if (theme === 'dark') {
             document.documentElement.setAttribute('data-theme', 'dark');
           }
-        } catch (e) {}
+        } catch (e) {
+          // Storage unavailable — fall back to the dark default.
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
       })();
     </script>
 
+    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="GetMyPTO" />
+    <link rel="manifest" href="/site.webmanifest" />
     <meta name="generator" content={Astro.generator} />
 
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <!-- Single source of truth for the browser-chrome tint; the system
+         preference is ignored. The pre-paint script + theme toggle keep the
+         `content` value in sync with the active theme. -->
+    <meta name="theme-color" content="#0a0a0a" id="theme-color-meta" />
 
     <!-- Open Graph -->
     <meta property="og:type" content={ogType} />
