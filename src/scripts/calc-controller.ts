@@ -177,41 +177,98 @@ function breakdownText(bd: { weeks: number; days: number; hours: number }): stri
  * Validation
  * ------------------------------------------------------------------------- */
 
-/**
- * Are all REQUIRED fields present and valid?
- *
- * Only fields marked `required` (via the Field component) gate the results.
- * Optional fields — carryover, tax rate, hours-per-day — keep their documented
- * defaults and never block. We check emptiness, numeric parseability, and
- * min/max bounds by hand rather than via the Constraint Validation API so that
- * `step` mismatches (e.g. a decimal in a step="1" field) don't count as
- * invalid — those are legitimate values the math handles fine.
- */
-function requiredFieldsValid(form: HTMLFormElement): boolean {
-  const els = Array.from(
-    form.querySelectorAll<HTMLInputElement | HTMLSelectElement>(
-      '[data-calc-input]',
-    ),
+type CalcControl = HTMLInputElement | HTMLSelectElement;
+
+/** Every control the controller reads from a form, in DOM order. */
+function controls(form: HTMLFormElement): CalcControl[] {
+  return Array.from(
+    form.querySelectorAll<CalcControl>('[data-calc-input]'),
   );
-  for (const el of els) {
-    const required =
-      el.hasAttribute('required') || el.getAttribute('aria-required') === 'true';
-    if (!required) continue;
+}
 
-    const raw = (el.value ?? '').trim();
-    if (raw === '') return false;
-    // Selects always carry a value, so a non-empty value is enough.
-    if (el instanceof HTMLSelectElement) continue;
+function isRequired(el: CalcControl): boolean {
+  return (
+    el.hasAttribute('required') || el.getAttribute('aria-required') === 'true'
+  );
+}
 
-    const n = parseFloat(raw);
-    if (!Number.isFinite(n)) return false;
+/**
+ * Validate one required control. Returns a human, screen-reader-friendly
+ * message when invalid, or null when the value is acceptable.
+ *
+ * We check emptiness, numeric parseability, and min/max bounds by hand rather
+ * than via the Constraint Validation API so that `step` mismatches (e.g. a
+ * decimal in a step="1" field) don't count as invalid — those are legitimate
+ * values the math handles fine.
+ */
+function validateRequired(el: CalcControl): string | null {
+  const raw = (el.value ?? '').trim();
+  if (raw === '') return 'Enter a value to continue.';
+  // Selects always carry a value, so a non-empty value is enough.
+  if (el instanceof HTMLSelectElement) return null;
 
-    const min = el.getAttribute('min');
-    if (min !== null && min !== '' && n < parseFloat(min)) return false;
-    const max = el.getAttribute('max');
-    if (max !== null && max !== '' && n > parseFloat(max)) return false;
+  const n = parseFloat(raw);
+  if (!Number.isFinite(n)) return 'Enter a valid number.';
+
+  const min = el.getAttribute('min');
+  if (min !== null && min !== '' && n < parseFloat(min)) {
+    return `Enter ${trimZeros(parseFloat(min))} or more.`;
   }
-  return true;
+  const max = el.getAttribute('max');
+  if (max !== null && max !== '' && n > parseFloat(max)) {
+    return `Enter ${trimZeros(parseFloat(max))} or less.`;
+  }
+  return null;
+}
+
+/** The [data-field-error] message element paired with a control. */
+function errorEl(el: CalcControl): HTMLElement | null {
+  return (
+    el.closest('.field')?.querySelector<HTMLElement>('[data-field-error]') ??
+    null
+  );
+}
+
+/** Flag a control invalid and surface its accessible message. */
+function setFieldError(el: CalcControl, message: string): void {
+  el.setAttribute('aria-invalid', 'true');
+  const node = errorEl(el);
+  if (node && (node.textContent !== message || node.hidden)) {
+    node.textContent = message;
+    node.hidden = false;
+  }
+}
+
+/** Clear any invalid flag/message from a control. */
+function clearFieldError(el: CalcControl): void {
+  if (el.hasAttribute('aria-invalid')) el.removeAttribute('aria-invalid');
+  const node = errorEl(el);
+  if (node && !node.hidden) {
+    node.textContent = '';
+    node.hidden = true;
+  }
+}
+
+/**
+ * Validate every required field. Returns the invalid controls in DOM order.
+ * When `show` is true, invalid fields get their aria-invalid flag + message;
+ * valid fields are always cleared so messages disappear the moment a field is
+ * fixed. When `show` is false we only clear — used before the user has hit a
+ * blocked submit, so we never flag fields they haven't tried to submit yet.
+ */
+function refreshValidation(form: HTMLFormElement, show: boolean): CalcControl[] {
+  const invalid: CalcControl[] = [];
+  for (const el of controls(form)) {
+    if (!isRequired(el)) continue;
+    const message = validateRequired(el);
+    if (message) {
+      invalid.push(el);
+      if (show) setFieldError(el, message);
+    } else {
+      clearFieldError(el);
+    }
+  }
+  return invalid;
 }
 
 /* ---------------------------------------------------------------------------
@@ -276,9 +333,13 @@ function initForm(form: HTMLFormElement): void {
 
   // Live recalculation after the first calc. If a required field is empty or
   // invalid, drop to the incomplete state instead of leaving stale results.
+  // We refresh the inline validation messages on every edit so they clear the
+  // instant a field is fixed, but never steal focus mid-typing — focus only
+  // moves on a blocked submit.
   const liveRun = () => {
     if (!hasCalculated) return;
-    if (requiredFieldsValid(form)) {
+    const invalid = refreshValidation(form, true);
+    if (invalid.length === 0) {
       run();
       shell.setAttribute('data-calc-state', 'done');
       pulse();
@@ -291,36 +352,20 @@ function initForm(form: HTMLFormElement): void {
 
   // The first calculation fires only on submit (Calculate click or Enter).
   // Nothing is computed or displayed on page load. If required fields are
-  // missing on that first click we stay on the empty prompt rather than
-  // computing with substituted zeros.
+  // missing or invalid we never compute with substituted data — instead we
+  // flag the offending fields, announce why, and move focus to the first one.
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    if (!requiredFieldsValid(form)) {
+    const invalid = refreshValidation(form, true);
+    if (invalid.length > 0) {
       if (hasCalculated) shell.setAttribute('data-calc-state', 'incomplete');
-      // Pre-first-calc: stay on the empty prompt; nudge the first invalid
-      // required field so the user knows where to look.
-      else focusFirstInvalid(form);
+      // Move focus to the first invalid field so keyboard + screen-reader users
+      // land exactly where attention is needed; the message is already shown.
+      invalid[0].focus();
       return;
     }
     firstReveal();
   });
-}
-
-/** Focus the first empty/invalid required field (used on a blocked submit). */
-function focusFirstInvalid(form: HTMLFormElement): void {
-  const els = Array.from(
-    form.querySelectorAll<HTMLInputElement | HTMLSelectElement>(
-      '[data-calc-input]',
-    ),
-  );
-  for (const el of els) {
-    const required =
-      el.hasAttribute('required') || el.getAttribute('aria-required') === 'true';
-    if (required && (el.value ?? '').trim() === '') {
-      el.focus();
-      return;
-    }
-  }
 }
 
 function init(): void {

@@ -357,6 +357,22 @@
       border-color 0.15s ease,
       box-shadow 0.15s ease;
   }
+  /* Strip the native number-input spinner arrows. The calculator fields render
+     as type="text" with inputmode="decimal" (see Field.astro) precisely so the
+     mouse wheel can never step their value while still scrolling the page, and
+     text inputs have no spinners — so this is a defensive fallback for any
+     future type="number" field. inputmode="decimal" surfaces the numeric
+     keyboard on mobile. */
+  .field-input[type='number'] {
+    -moz-appearance: textfield; /* Firefox */
+    appearance: textfield;
+  }
+  .field-input[type='number']::-webkit-outer-spin-button,
+  .field-input[type='number']::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    appearance: none;
+    margin: 0;
+  }
   .field-input::placeholder {
     color: var(--color-mute);
   }
@@ -365,6 +381,18 @@
     outline: none;
     border-color: var(--color-link);
     box-shadow: 0 0 0 3px var(--color-link-bg-soft);
+  }
+  /* Invalid state — set by calc-controller.ts via aria-invalid when a required
+     field is empty/out-of-range. Red border, with a matching focus glow so the
+     error reads clearly even while the field is focused for correction. */
+  .field-input[aria-invalid='true'],
+  .field-select[aria-invalid='true'] {
+    border-color: var(--color-error);
+  }
+  .field-input[aria-invalid='true']:focus,
+  .field-select[aria-invalid='true']:focus {
+    border-color: var(--color-error);
+    box-shadow: 0 0 0 3px var(--color-error-soft);
   }
   .field-select {
     appearance: none;

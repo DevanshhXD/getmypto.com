@@ -43,13 +43,30 @@ const {
   inputmode = 'decimal',
   required = false,
 } = Astro.props;
+
+// Numeric fields render as a text input with inputmode="decimal" rather than
+// type="number". A focused number input natively steps its value on the mouse
+// wheel, and the only way to block that (preventDefault) also blocks the page
+// from scrolling while the cursor is over the field. A text input never
+// wheel-steps, so values can't change from scrolling AND the page scrolls
+// freely — with no event handling at all. inputmode="decimal" still surfaces
+// the numeric keyboard on mobile, and the controller validates numbers by hand
+// (parseFloat + min/max attributes), so nothing downstream needs type="number".
+const inputType = type === 'number' ? 'text' : type;
+
+// IDs for the hint and the (initially empty) validation message. Both are
+// wired into the control's aria-describedby so assistive tech announces the
+// hint normally and the error the moment the controller fills + reveals it.
+const hintId = hint ? `${id}-hint` : undefined;
+const errorId = `${id}-error`;
+const describedBy = [hintId, errorId].filter(Boolean).join(' ');
 ---
 
-<div class="field">
+<div class="field" data-field={id}>
   <label class="field-label" for={id}>{label}</label>
   {
     options ? (
-      <select id={id} class="field-select" data-calc-input>
+      <select id={id} class="field-select" data-calc-input aria-describedby={describedBy}>
         {options.map((opt) => (
           <option value={opt.value} selected={String(value) === opt.value}>
             {opt.label}
@@ -62,7 +79,7 @@ const {
         <input
           id={id}
           class="field-input"
-          type={type}
+          type={inputType}
           value={value}
           placeholder={placeholder}
           min={min}
@@ -72,13 +89,18 @@ const {
           data-calc-input
           required={required || undefined}
           aria-required={required ? 'true' : undefined}
+          aria-describedby={describedBy}
           autocomplete="off"
         />
         {suffix && <span class="affix suffix">{suffix}</span>}
       </div>
     )
   }
-  {hint && <p class="field-hint">{hint}</p>}
+  {hint && <p class="field-hint" id={hintId}>{hint}</p>}
+  {/* Validation message — empty + hidden until the controller flags this field.
+      role="alert" + the control's aria-describedby give it two announcement
+      paths; it's removed from the a11y tree (and visually gone) while empty. */}
+  <p class="field-error" id={errorId} role="alert" data-field-error hidden></p>
 </div>
 
 <style>
@@ -107,5 +129,32 @@ const {
   }
   .has-suffix :global(.field-input) {
     padding-right: 52px;
+  }
+  /* Validation message. Hidden (and out of the a11y tree) until the controller
+     fills it and drops [hidden]; the leading icon is drawn with CSS so no extra
+     markup is needed. Mirrors .field-hint spacing for a stable layout. */
+  .field-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+    margin-top: 6px;
+    font-size: var(--text-caption);
+    line-height: 1.4;
+    color: var(--color-error-deep);
+    --field-error-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z'/%3E%3Cline x1='12' y1='9' x2='12' y2='13'/%3E%3Cline x1='12' y1='17' x2='12.01' y2='17'/%3E%3C/svg%3E");
+  }
+  .field-error[hidden] {
+    display: none;
+  }
+  .field-error::before {
+    content: '';
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin-top: 1px;
+    background-color: currentColor;
+    /* Alert-triangle glyph, masked so it picks up the error text colour. */
+    -webkit-mask: var(--field-error-icon) center / contain no-repeat;
+    mask: var(--field-error-icon) center / contain no-repeat;
   }
 </style>
