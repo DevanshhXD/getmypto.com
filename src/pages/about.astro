@@ -1,0 +1,66 @@
+---
+import ContentPage from '../layouts/ContentPage.astro';
+import { CALCULATORS } from '../data/calculators';
+import { SITE } from '../data/site';
+---
+
+<ContentPage
+  title="About Get My PTO"
+  metaTitle="About Get My PTO — Free PTO Calculators"
+  description="Learn about Get My PTO: free, private, accurate PTO and vacation calculators built for U.S. employees. No sign-up, no stored data."
+  path="/about"
+  intro="Get My PTO is a free toolkit that helps U.S. employees understand their paid time off — what they've earned, what they're owed, and how their hours add up to real days off."
+>
+  <h2>Why we built it</h2>
+  <p>
+    Paid time off is one of the most valuable parts of a job, yet it's also one
+    of the most confusing. Accrual rates hide in handbooks, payout rules change
+    from state to state, and balances are tracked in hours when people think in
+    days. We built Get My PTO to turn those questions into clear, instant
+    answers — no spreadsheet gymnastics required.
+  </p>
+
+  <h2>What you can calculate</h2>
+  <p>Our tools cover the full lifecycle of paid time off:</p>
+  <ul>
+    {
+      CALCULATORS.map((c) => (
+        <li>
+          <a href={`/${c.slug}`}>{c.name}</a> — {c.tagline}
+        </li>
+      ))
+    }
+  </ul>
+
+  <h2>How we keep it accurate</h2>
+  <p>
+    Every calculator uses the same standard formulas employers and payroll teams
+    rely on: annual allowance divided by pay periods for accrual, hours divided
+    by workday length for conversions, and unused hours times your rate for
+    payouts. Results update live as you type, and we show the underlying
+    formula on every page so you can verify the math yourself.
+  </p>
+
+  <h2>Private by design</h2>
+  <p>
+    All calculations run entirely in your browser. The numbers you enter — your
+    salary, balances, or hours — are never sent to a server, never stored, and
+    never shared. There's no account to create and nothing to opt out of.
+  </p>
+
+  <h2>A note on accuracy</h2>
+  <p>
+    Get My PTO provides estimates for planning purposes. PTO and vacation rules
+    vary by employer, state, and individual circumstances, and tax withholding
+    depends on your total income. Our tools are not legal, tax, or financial
+    advice. Always confirm the specifics with your employer's policy and
+    applicable state laws before making decisions.
+  </p>
+
+  <h2>Get in touch</h2>
+  <p>
+    Have a suggestion, found an error, or want a calculator we don't offer yet?
+    We'd love to hear from you on our <a href="/contact">contact page</a> or at
+    <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+  </p>
+</ContentPage>

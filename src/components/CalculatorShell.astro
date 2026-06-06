@@ -1,0 +1,202 @@
+---
+/**
+ * CalculatorShell — the above-the-fold calculator card.
+ *
+ * Two-column layout: input fields (default slot) + a Calculate button on the
+ * left, results (the "results" slot) on the right. The page wires a
+ * `data-calc="<id>"` form here; calc-controller.ts reads named inputs, fills
+ * [data-out] targets, and flips `data-calc-state` from "empty" to "done" on
+ * the first successful calculation.
+ *
+ * Before the first calculation the results panel shows a professional empty
+ * state. No math runs on load — only when the user clicks Calculate (or
+ * presses Enter). After that, results recalculate live on every input change.
+ */
+interface Props {
+  calcId: string;
+  /** Heading above the form (visually hidden if omitted, for a11y). */
+  formTitle?: string;
+  note?: string;
+}
+const { calcId, formTitle = 'Enter your details', note } = Astro.props;
+---
+
+<div class="calc-shell" data-calc-state="empty">
+  <form class="calc-form card" data-calc={calcId} novalidate>
+    <h2 class="form-title">{formTitle}</h2>
+    <div class="fields">
+      <slot />
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary btn-lg calc-submit" data-calc-submit>
+        Calculate
+      </button>
+    </div>
+    {note && <p class="form-note">{note}</p>}
+  </form>
+
+  <aside class="calc-results card" aria-live="polite" aria-atomic="true">
+    <!-- Empty state — shown until the first calculation -->
+    <div class="calc-empty" data-calc-empty>
+      <span class="empty-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="2.5" width="16" height="19" rx="2.5" />
+          <path d="M8 6.5h8M8 11h2M14 11h2M8 15h2M14 15h2" />
+        </svg>
+      </span>
+      <p class="empty-title">Your results will appear here</p>
+      <p class="empty-text">Enter your details and click Calculate to see your results.</p>
+    </div>
+
+    <!-- Results — revealed once the user calculates -->
+    <div class="calc-results-body" data-calc-body>
+      <slot name="results" />
+    </div>
+  </aside>
+</div>
+
+<style>
+  .calc-shell {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .calc-form {
+    padding: 24px;
+  }
+  .form-title {
+    font-size: var(--text-display-sm);
+    line-height: 28px;
+    letter-spacing: -0.6px;
+    margin-bottom: 20px;
+  }
+  .fields {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .form-actions {
+    margin-top: 22px;
+  }
+  .calc-submit {
+    width: 100%;
+  }
+  .form-note {
+    margin-top: 16px;
+    color: var(--color-mute);
+    font-size: var(--text-caption);
+    line-height: 1.5;
+  }
+
+  /* ---- Results panel ---- */
+  .calc-results {
+    padding: 20px;
+    background-color: var(--color-canvas-soft);
+  }
+
+  /* Empty state */
+  .calc-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 240px;
+    padding: 24px 16px;
+    gap: 6px;
+  }
+  .empty-icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 8px;
+    border-radius: var(--radius-lg);
+    background-color: var(--color-canvas);
+    box-shadow: var(--shadow-hairline);
+    color: var(--color-mute);
+  }
+  .empty-title {
+    font-size: var(--text-body-md);
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .empty-text {
+    max-width: 30ch;
+    font-size: var(--text-body-sm);
+    line-height: 1.5;
+    color: var(--color-mute);
+  }
+
+  /* Results grid: featured hero spans full width, tiles auto-flow in pairs */
+  .calc-results-body {
+    display: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  /* State machine driven by calc-controller.ts */
+  .calc-shell[data-calc-state='done'] .calc-empty {
+    display: none;
+  }
+  .calc-shell[data-calc-state='done'] .calc-results-body {
+    display: grid;
+    animation: calc-reveal 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  /* Gentle stagger on the first reveal */
+  .calc-shell[data-calc-state='done'] .calc-results-body > * {
+    animation: calc-reveal-item 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .calc-shell[data-calc-state='done'] .calc-results-body > :nth-child(2) {
+    animation-delay: 0.05s;
+  }
+  .calc-shell[data-calc-state='done'] .calc-results-body > :nth-child(3) {
+    animation-delay: 0.09s;
+  }
+  .calc-shell[data-calc-state='done'] .calc-results-body > :nth-child(4) {
+    animation-delay: 0.13s;
+  }
+  .calc-shell[data-calc-state='done'] .calc-results-body > :nth-child(n + 5) {
+    animation-delay: 0.17s;
+  }
+
+  @keyframes calc-reveal {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes calc-reveal-item {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .calc-shell[data-calc-state='done'] .calc-results-body,
+    .calc-shell[data-calc-state='done'] .calc-results-body > * {
+      animation: none;
+    }
+  }
+
+  @media (min-width: 720px) {
+    .calc-shell {
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .fields.two-col {
+      grid-template-columns: 1fr 1fr;
+    }
+    .calc-results {
+      position: sticky;
+      top: 84px;
+    }
+  }
+</style>

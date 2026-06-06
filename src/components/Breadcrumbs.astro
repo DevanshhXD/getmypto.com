@@ -1,0 +1,62 @@
+---
+/**
+ * Breadcrumbs — visual breadcrumb trail. Pair with breadcrumbSchema() in the
+ * page's structured data. The current page is the last (non-link) item.
+ */
+interface Crumb {
+  name: string;
+  path?: string;
+}
+interface Props {
+  items: Crumb[];
+}
+const { items } = Astro.props;
+---
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <ol>
+    {
+      items.map((item, i) => (
+        <li>
+          {item.path && i < items.length - 1 ? (
+            <a href={item.path}>{item.name}</a>
+          ) : (
+            <span aria-current="page">{item.name}</span>
+          )}
+          {i < items.length - 1 && (
+            <span class="sep" aria-hidden="true">/</span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  .breadcrumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    list-style: none;
+    font-size: var(--text-body-sm);
+  }
+  .breadcrumbs li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .breadcrumbs a {
+    color: var(--color-mute);
+    text-decoration: none;
+  }
+  .breadcrumbs a:hover {
+    color: var(--color-ink);
+  }
+  .breadcrumbs span[aria-current] {
+    color: var(--color-body);
+  }
+  .sep {
+    color: var(--color-hairline-strong);
+  }
+</style>

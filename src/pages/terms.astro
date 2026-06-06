@@ -1,0 +1,87 @@
+---
+import ContentPage from '../layouts/ContentPage.astro';
+import { SITE } from '../data/site';
+---
+
+<ContentPage
+  title="Terms & Conditions"
+  metaTitle="Terms & Conditions — Get My PTO"
+  description="The terms governing your use of Get My PTO's free calculators, including our estimate-only disclaimer and limitation of liability."
+  path="/terms"
+  intro="These terms govern your use of Get My PTO. By using the site, you agree to them."
+  updated="June 5, 2026"
+>
+  <h2>Acceptance of terms</h2>
+  <p>
+    By accessing or using {SITE.name} (the "site"), you agree to be bound by
+    these Terms &amp; Conditions. If you do not agree, please do not use the
+    site.
+  </p>
+
+  <h2>Estimates only — not professional advice</h2>
+  <p>
+    All calculators and content on Get My PTO are provided for general
+    informational and planning purposes only. They produce <strong>estimates</strong>
+    based on the figures you enter and standard formulas. They are
+    <strong>not</strong> legal, tax, financial, accounting, or employment advice,
+    and should not be relied upon as such.
+  </p>
+  <p>
+    PTO, vacation, accrual, and payout rules vary by employer, state, and
+    individual circumstances. Tax withholding depends on your total income and
+    jurisdiction. Always confirm the specifics with your employer's written
+    policy, your payroll or HR department, applicable state and federal law, or
+    a licensed professional before making decisions.
+  </p>
+
+  <h2>No guarantee of accuracy</h2>
+  <p>
+    While we strive to keep our formulas and content correct and current, we
+    make no warranties about the accuracy, completeness, or reliability of any
+    result. Calculations may not reflect your employer's exact policy, rounding
+    method, accrual caps, or applicable laws.
+  </p>
+
+  <h2>Use of the site</h2>
+  <ul>
+    <li>You may use the calculators for personal, non-commercial purposes free of charge.</li>
+    <li>You agree not to misuse the site, attempt to disrupt it, or scrape it in a way that degrades service for others.</li>
+    <li>You are responsible for verifying any figure before acting on it.</li>
+  </ul>
+
+  <h2>Intellectual property</h2>
+  <p>
+    The site's design, text, and original content are owned by {SITE.name} and
+    protected by applicable laws. You may share links to our pages, but you may
+    not copy or republish substantial portions of the content without
+    permission.
+  </p>
+
+  <h2>Limitation of liability</h2>
+  <p>
+    To the fullest extent permitted by law, {SITE.name} and its operators are
+    not liable for any direct, indirect, incidental, or consequential damages
+    arising from your use of — or reliance on — the site or any result it
+    produces. You use the site at your own risk.
+  </p>
+
+  <h2>Third-party links</h2>
+  <p>
+    The site may link to external websites for reference. We do not control and
+    are not responsible for the content, policies, or accuracy of those sites.
+  </p>
+
+  <h2>Changes to these terms</h2>
+  <p>
+    We may revise these terms at any time. Continued use of the site after
+    changes are posted constitutes acceptance of the updated terms. The
+    "last updated" date above reflects the most recent revision.
+  </p>
+
+  <h2>Contact</h2>
+  <p>
+    Questions about these terms? Reach us at
+    <a href={`mailto:${SITE.email}`}>{SITE.email}</a> or via our
+    <a href="/contact">contact page</a>.
+  </p>
+</ContentPage>

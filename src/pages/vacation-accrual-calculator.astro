@@ -1,0 +1,106 @@
+---
+import CalculatorPage from '../layouts/CalculatorPage.astro';
+import CalculatorShell from '../components/CalculatorShell.astro';
+import Field from '../components/Field.astro';
+import Stat from '../components/Stat.astro';
+import ContentSection from '../components/ContentSection.astro';
+
+const unitOptions = [
+  { value: 'days', label: 'Days per year' },
+  { value: 'hours', label: 'Hours per year' },
+  { value: 'weeks', label: 'Weeks per year' },
+];
+---
+
+<CalculatorPage id="vacation-accrual">
+  <CalculatorShell
+    calcId="vacation-accrual"
+    formTitle="Your vacation allowance"
+    note="Per-period rates assume 52 weekly, 26 bi-weekly, 24 semi-monthly, and 12 monthly pay periods."
+  >
+    <Field
+      id="allowance"
+      label="Annual vacation allowance"
+      placeholder="e.g. 10"
+      min={0}
+      step="0.5"
+      hint="Enter the number, then choose the unit on the right."
+    />
+    <Field
+      id="unit"
+      label="Allowance unit"
+      options={unitOptions}
+      value="days"
+    />
+    <Field
+      id="hoursPerDay"
+      label="Hours per workday"
+      placeholder="e.g. 8"
+      min={1}
+      max={24}
+      step="0.5"
+      suffix="hrs"
+      hint="Standard full-time day is 8 hours."
+    />
+
+    <Fragment slot="results">
+      <Stat label="Per bi-weekly paycheck" outKey="biweekly" featured hint="Most common U.S. pay schedule" />
+      <Stat label="Weekly" outKey="weekly" />
+      <Stat label="Semi-monthly" outKey="semimonthly" />
+      <Stat label="Monthly" outKey="monthly" />
+      <Stat label="Per hour worked" outKey="perHour" />
+      <Stat label="Annual total" outKey="annualHours" />
+      <Stat label="Annual total in days" outKey="annualDays" />
+    </Fragment>
+  </CalculatorShell>
+
+  <ContentSection slot="content" id="guide" eyebrow="The formula" title="How vacation accrual works">
+    <p>
+      Vacation accrual tells you how fast your vacation balance grows with each
+      paycheck. It uses the same method as PTO accrual — your annual allowance
+      spread evenly across your pay periods:
+    </p>
+    <ul>
+      <li><strong>Accrual per period</strong> = annual vacation hours ÷ pay periods per year</li>
+    </ul>
+    <p>
+      If your allowance is set in days, convert it to hours first by multiplying
+      by your hours per workday. Ten vacation days on an 8-hour schedule is
+      80 hours; on a bi-weekly cycle that's 80 ÷ 26 = <strong>3.08 hours</strong>
+      of vacation earned each paycheck.
+    </p>
+
+    <h2>Converting vacation days to hours</h2>
+    <p>For a standard 8-hour workday:</p>
+    <ul>
+      <li><strong>10 days</strong> = 80 hours</li>
+      <li><strong>15 days</strong> = 120 hours</li>
+      <li><strong>20 days</strong> = 160 hours</li>
+      <li><strong>25 days</strong> = 200 hours</li>
+    </ul>
+    <p>
+      Working 10- or 12-hour shifts? Set the hours-per-day field to match, and
+      the accrual rates update automatically.
+    </p>
+
+    <h2>Vacation vs. PTO accrual</h2>
+    <p>
+      "Vacation" and "PTO" accrue identically — the difference is what the bank
+      covers. A vacation balance is usually time off for travel and rest, while a
+      combined <a href="/pto-calculator">PTO</a> bank may also include personal
+      and sick days. If your employer tracks them separately, calculate each one
+      on its own. Holidays are almost always tracked separately and don't factor
+      into your vacation accrual rate.
+    </p>
+
+    <h2>Plan around accrual caps</h2>
+    <p>
+      Many employers cap how much vacation you can bank. Once you hit the cap,
+      accrual pauses until you use some time. Knowing your per-period rate from
+      this calculator helps you predict when you'll reach a cap — and when to
+      schedule time off so you don't stop earning. When you're ready to leave a
+      role, the <a href="/vacation-payout-calculator">Vacation Payout Calculator</a>
+      estimates the cash value of whatever balance remains.
+    </p>
+  </ContentSection>
+</CalculatorPage>

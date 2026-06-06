@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__astro-docs__search_astro_docs",
+      "Bash(npm install *)",
+      "Bash(node -e \"console.log\\('astro', require\\('./node_modules/astro/package.json'\\).version\\); console.log\\('tailwindcss', require\\('./node_modules/tailwindcss/package.json'\\).version\\); console.log\\('@tailwindcss/vite', require\\('./node_modules/@tailwindcss/vite/package.json'\\).version\\); console.log\\('@astrojs/sitemap', require\\('./node_modules/@astrojs/sitemap/package.json'\\).version\\);\")",
+      "Bash(\"/mnt/c/Program Files/nodejs/node.exe\" -v)",
+      "Bash($node_bin *)",
+      "Bash(\"/mnt/c/Program Files/nodejs/node.exe\" scripts/generate-og.mjs)",
+      "Bash(\"/mnt/c/Program Files/nodejs/node.exe\" --experimental-strip-types scripts/verify-calc.mjs)",
+      "Bash(npm run *)",
+      "Bash(grep -o '47 hours.\\\\{0,90\\\\}' pto-hours-calculator/index.html)",
+      "Bash(grep -o '47 hours.\\\\{0,90\\\\}' dist/pto-hours-calculator/index.html)",
+      "Bash(/mnt/c/Program Files/nodejs/node.exe *)"
+    ]
+  }
+}

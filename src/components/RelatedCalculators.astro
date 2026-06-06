@@ -1,0 +1,46 @@
+---
+/**
+ * RelatedCalculators — a small grid of related tools shown at the bottom of
+ * each calculator page to strengthen internal linking.
+ */
+import CalculatorCard from './CalculatorCard.astro';
+import { relatedCalculators, type CalculatorId } from '../data/calculators';
+
+interface Props {
+  current: CalculatorId;
+  title?: string;
+}
+const { current, title = 'Related calculators' } = Astro.props;
+const related = relatedCalculators(current);
+---
+
+<section class="related" aria-labelledby="related-heading">
+  <div class="container-page">
+    <h2 id="related-heading" class="related-title">{title}</h2>
+    <div class="related-grid">
+      {related.map((calc) => <CalculatorCard calculator={calc} />)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .related {
+    padding-block: 56px;
+  }
+  .related-title {
+    font-size: var(--text-display-md);
+    line-height: 32px;
+    letter-spacing: -0.96px;
+    margin-bottom: 24px;
+  }
+  .related-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  @media (min-width: 640px) {
+    .related-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

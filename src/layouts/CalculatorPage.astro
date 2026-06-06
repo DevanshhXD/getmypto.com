@@ -1,0 +1,142 @@
+---
+/**
+ * CalculatorPage — page-level scaffold shared by all six calculator pages.
+ *
+ * Wires up SEO (title/description/canonical/OG), structured data
+ * (WebApplication + BreadcrumbList + FAQPage), breadcrumbs, the intro header,
+ * and the standard trailing sections (worked examples, FAQ, related tools).
+ *
+ * Slots:
+ *   - default          → the CalculatorShell (inputs + results), above the fold
+ *   - "content"        → long-form SEO prose (ContentSection blocks)
+ *   - "after-calc"     → optional content directly under the calculator
+ *                        (e.g. the PTO Hours conversion table)
+ */
+import Layout from './Layout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import WorkedExamples from '../components/WorkedExamples.astro';
+import FAQSection from '../components/FAQSection.astro';
+import RelatedCalculators from '../components/RelatedCalculators.astro';
+import { getCalculator, type CalculatorId } from '../data/calculators';
+import {
+  webAppSchema,
+  faqSchema,
+  breadcrumbSchema,
+} from '../lib/schema';
+
+interface Props {
+  id: CalculatorId;
+}
+const { id } = Astro.props;
+const calc = getCalculator(id);
+const path = `/${calc.slug}`;
+
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Calculators', path: '/calculators' },
+  { name: calc.name, path },
+];
+
+const structuredData = [
+  webAppSchema({ name: calc.name, description: calc.metaDescription, path }),
+  breadcrumbSchema(crumbs),
+  faqSchema(calc.faqs),
+];
+---
+
+<Layout
+  title={calc.metaTitle}
+  description={calc.metaDescription}
+  path={path}
+  structuredData={structuredData}
+>
+  <article>
+    <header class="calc-header">
+      <div class="calc-mesh mesh-gradient" aria-hidden="true"></div>
+      <div class="container-page">
+        <Breadcrumbs items={crumbs} />
+        <h1 class="calc-h1">{calc.h1}</h1>
+        <p class="calc-intro">{calc.intro}</p>
+      </div>
+    </header>
+
+    <section class="calc-tool">
+      <div class="container-page">
+        <slot />
+      </div>
+    </section>
+
+    <slot name="after-calc" />
+
+    <WorkedExamples examples={calc.examples} />
+
+    <slot name="content" />
+
+    <FAQSection faqs={calc.faqs} />
+
+    <RelatedCalculators current={id} />
+  </article>
+</Layout>
+
+<script>
+  // Single shared client controller for every calculator type.
+  import '../scripts/calc-controller.ts';
+</script>
+
+<style>
+  .calc-header {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block: 40px 8px;
+  }
+  /* Soft echo of the homepage hero gradient — atmospheric only. Sits behind
+     the header content, masked to fade out before it reaches the calculator
+     so it never reduces readability. */
+  .calc-mesh {
+    position: absolute;
+    inset: -40% -10% auto -10%;
+    height: 340px;
+    z-index: -1;
+    opacity: 0.42;
+    filter: blur(10px);
+    pointer-events: none;
+    -webkit-mask-image: radial-gradient(
+      ellipse 80% 75% at 30% 20%,
+      #000 0%,
+      transparent 72%
+    );
+    mask-image: radial-gradient(
+      ellipse 80% 75% at 30% 20%,
+      #000 0%,
+      transparent 72%
+    );
+  }
+  /* The gradient reads heavier on a dark canvas; soften it further. */
+  :global(html[data-theme='dark']) .calc-mesh {
+    opacity: 0.3;
+  }
+  .calc-h1 {
+    margin-top: 20px;
+    font-size: var(--text-display-lg);
+    line-height: 1.05;
+    letter-spacing: -1.6px;
+    max-width: 20ch;
+  }
+  .calc-intro {
+    margin-top: 16px;
+    max-width: 62ch;
+    color: var(--color-body);
+    font-size: var(--text-body-lg);
+    line-height: 1.55;
+  }
+  .calc-tool {
+    padding-block: 24px 8px;
+  }
+  @media (min-width: 768px) {
+    .calc-h1 {
+      font-size: 44px;
+      letter-spacing: -2px;
+    }
+  }
+</style>

@@ -1,0 +1,84 @@
+---
+/**
+ * CalculatorCard — a single calculator tile used in grids (homepage,
+ * /calculators, related sections). Whole card is a link.
+ */
+import type { Calculator } from '../data/calculators';
+
+interface Props {
+  calculator: Calculator;
+}
+const { calculator } = Astro.props;
+---
+
+<a href={`/${calculator.slug}`} class="calc-card card">
+  <span class="calc-icon" aria-hidden="true">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d={calculator.icon} />
+    </svg>
+  </span>
+  <h3 class="calc-name">{calculator.name}</h3>
+  <p class="calc-tagline">{calculator.tagline}</p>
+  <span class="calc-cta">
+    Open calculator
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  </span>
+</a>
+
+<style>
+  .calc-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 24px;
+    text-decoration: none;
+    color: var(--color-ink);
+    transition:
+      transform 0.18s ease,
+      box-shadow 0.18s ease;
+    height: 100%;
+  }
+  .calc-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-float);
+  }
+  .calc-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-md);
+    background-color: var(--color-canvas-soft-2);
+    color: var(--color-ink);
+    margin-bottom: 16px;
+  }
+  .calc-name {
+    font-size: var(--text-display-sm);
+    line-height: 28px;
+    letter-spacing: -0.6px;
+    margin-bottom: 6px;
+  }
+  .calc-tagline {
+    color: var(--color-body);
+    font-size: var(--text-body-sm);
+    line-height: 1.5;
+    flex: 1 0 auto;
+  }
+  .calc-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 18px;
+    color: var(--color-link);
+    font-size: var(--text-body-sm);
+    font-weight: 500;
+  }
+  .calc-card:hover .calc-cta svg {
+    transform: translateX(2px);
+  }
+  .calc-cta svg {
+    transition: transform 0.18s ease;
+  }
+</style>

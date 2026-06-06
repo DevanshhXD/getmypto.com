@@ -1,0 +1,95 @@
+---
+/**
+ * FAQSection — accessible FAQ list using native <details>/<summary>.
+ * Pair with faqSchema() in the page's structured data for rich results.
+ */
+import type { FAQ } from '../data/calculators';
+
+interface Props {
+  faqs: FAQ[];
+  title?: string;
+  id?: string;
+}
+const { faqs, title = 'Frequently asked questions', id = 'faq' } = Astro.props;
+---
+
+<section class="faq-section" id={id} aria-labelledby={`${id}-heading`}>
+  <div class="container-page">
+    <h2 id={`${id}-heading`} class="faq-title">{title}</h2>
+    <div class="faq-list">
+      {
+        faqs.map((faq) => (
+          <details class="faq-item">
+            <summary>
+              <span class="faq-q">{faq.question}</span>
+              <span class="faq-chevron" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </span>
+            </summary>
+            <div class="faq-a">
+              <p>{faq.answer}</p>
+            </div>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq-section {
+    padding-block: 64px;
+  }
+  .faq-title {
+    font-size: var(--text-display-lg);
+    line-height: 40px;
+    letter-spacing: -1.28px;
+    margin-bottom: 32px;
+    max-width: 30ch;
+  }
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--color-hairline);
+  }
+  .faq-item {
+    border-bottom: 1px solid var(--color-hairline);
+  }
+  .faq-item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 4px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq-q {
+    font-size: var(--text-body-lg);
+    font-weight: 500;
+    color: var(--color-ink);
+    letter-spacing: -0.2px;
+  }
+  .faq-chevron {
+    flex-shrink: 0;
+    color: var(--color-mute);
+    transition: transform 0.2s ease;
+  }
+  .faq-item[open] .faq-chevron {
+    transform: rotate(180deg);
+  }
+  .faq-a {
+    padding: 0 4px 22px;
+  }
+  .faq-a p {
+    color: var(--color-body);
+    font-size: var(--text-body-md);
+    line-height: 1.7;
+    max-width: 72ch;
+  }
+</style>

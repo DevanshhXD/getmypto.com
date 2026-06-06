@@ -1,0 +1,113 @@
+---
+import CalculatorPage from '../layouts/CalculatorPage.astro';
+import CalculatorShell from '../components/CalculatorShell.astro';
+import Field from '../components/Field.astro';
+import Stat from '../components/Stat.astro';
+import ContentSection from '../components/ContentSection.astro';
+
+const unitOptions = [
+  { value: 'days', label: 'Days per year' },
+  { value: 'hours', label: 'Hours per year' },
+  { value: 'weeks', label: 'Weeks per year' },
+];
+---
+
+<CalculatorPage id="pto-accrual">
+  <CalculatorShell
+    calcId="pto-accrual"
+    formTitle="Your PTO allowance"
+    note="Per-period rates assume 52 weekly, 26 bi-weekly, 24 semi-monthly, and 12 monthly pay periods."
+  >
+    <Field
+      id="allowance"
+      label="Annual PTO allowance"
+      placeholder="e.g. 15"
+      min={0}
+      step="0.5"
+      hint="Enter the number, then choose the unit on the right."
+    />
+    <Field
+      id="unit"
+      label="Allowance unit"
+      options={unitOptions}
+      value="days"
+    />
+    <Field
+      id="hoursPerDay"
+      label="Hours per workday"
+      placeholder="e.g. 8"
+      min={1}
+      max={24}
+      step="0.5"
+      suffix="hrs"
+      hint="Standard full-time day is 8 hours."
+    />
+
+    <Fragment slot="results">
+      <Stat label="Per bi-weekly paycheck" outKey="biweekly" featured hint="Most common U.S. pay schedule" />
+      <Stat label="Weekly" outKey="weekly" />
+      <Stat label="Semi-monthly" outKey="semimonthly" />
+      <Stat label="Monthly" outKey="monthly" />
+      <Stat label="Per hour worked" outKey="perHour" />
+      <Stat label="Annual total" outKey="annualHours" hint="" />
+      <Stat label="Annual total in days" outKey="annualDays" />
+    </Fragment>
+  </CalculatorShell>
+
+  <ContentSection slot="content" id="guide" eyebrow="The formula" title="How PTO accrual is calculated">
+    <p>
+      PTO accrual is the rate at which you earn paid time off each pay period.
+      The formula is straightforward:
+    </p>
+    <ul>
+      <li><strong>Accrual per period</strong> = annual PTO hours ÷ pay periods per year</li>
+    </ul>
+    <p>
+      The number of pay periods depends on how often you're paid. Because each
+      schedule divides the same annual allowance into a different number of
+      paychecks, your per-period accrual changes even though your yearly total
+      stays the same.
+    </p>
+
+    <h2>Pay periods per year</h2>
+    <ul>
+      <li><strong>Weekly</strong> — 52 pay periods</li>
+      <li><strong>Bi-weekly</strong> — 26 pay periods (every two weeks)</li>
+      <li><strong>Semi-monthly</strong> — 24 pay periods (twice a month)</li>
+      <li><strong>Monthly</strong> — 12 pay periods</li>
+    </ul>
+
+    <h2>Bi-weekly vs. semi-monthly accrual</h2>
+    <p>
+      These two are easy to confuse. <strong>Bi-weekly</strong> means a paycheck
+      every two weeks, which works out to 26 per year. <strong>Semi-monthly</strong>
+      means twice a month — for example the 15th and the last day — which is 24
+      per year. Since semi-monthly has two fewer periods, each accrual amount is
+      slightly larger than the bi-weekly equivalent for the same annual allowance.
+    </p>
+
+    <h2>Common accrual rates</h2>
+    <p>For a standard 8-hour workday and bi-weekly pay:</p>
+    <ul>
+      <li><strong>10 days (80 hrs)</strong> per year → 3.08 hrs per paycheck</li>
+      <li><strong>15 days (120 hrs)</strong> per year → 4.62 hrs per paycheck</li>
+      <li><strong>20 days (160 hrs)</strong> per year → 6.15 hrs per paycheck</li>
+      <li><strong>25 days (200 hrs)</strong> per year → 7.69 hrs per paycheck</li>
+    </ul>
+
+    <h2>Accrual per hour worked</h2>
+    <p>
+      Some employers accrue PTO based on hours actually worked rather than a flat
+      per-paycheck amount. Divide your annual PTO hours by the hours you work in a
+      year (2,080 for full-time). For an 80-hour allowance that's
+      80 ÷ 2,080 = <strong>0.0385 hours of PTO per hour worked</strong>. This
+      method is common for part-time and hourly roles where weekly hours vary.
+    </p>
+    <p>
+      Once you know your rate, the <a href="/pto-calculator">PTO Calculator</a>
+      turns it into a running balance, and the
+      <a href="/pto-hours-calculator">PTO Hours Calculator</a> converts any total
+      into days off.
+    </p>
+  </ContentSection>
+</CalculatorPage>

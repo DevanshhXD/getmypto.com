@@ -1,0 +1,42 @@
+---
+import ContentPage from '../layouts/ContentPage.astro';
+import { SITE } from '../data/site';
+---
+
+<ContentPage
+  title="Contact"
+  metaTitle="Contact Get My PTO"
+  description="Contact Get My PTO with questions, feedback, corrections, or calculator requests. We read every message."
+  path="/contact"
+  intro="Questions, feedback, or a correction to report? We'd genuinely like to hear it."
+>
+  <h2>Email us</h2>
+  <p>
+    The fastest way to reach us is by email at
+    <a href={`mailto:${SITE.email}`}>{SITE.email}</a>. We read every message and
+    aim to reply within a few business days.
+  </p>
+
+  <h2>What to include</h2>
+  <ul>
+    <li><strong>Feedback or a bug:</strong> tell us which calculator and what you expected to happen.</li>
+    <li><strong>A correction:</strong> share the page and the numbers you entered so we can reproduce it.</li>
+    <li><strong>A request:</strong> describe the calculation you wish we offered — we prioritize by demand.</li>
+  </ul>
+
+  <h2>What we can't help with</h2>
+  <p>
+    Get My PTO is an independent set of calculators, not an employer, payroll
+    provider, or law firm. We can't access your specific PTO balance, change
+    your employer's policy, or give legal, tax, or financial advice. For those
+    questions, contact your HR or payroll department, your state labor agency,
+    or a licensed professional.
+  </p>
+
+  <h2>Privacy</h2>
+  <p>
+    Anything you email us is used only to respond to your message. For details
+    on how the site handles data, see our
+    <a href="/privacy">Privacy Policy</a>.
+  </p>
+</ContentPage>

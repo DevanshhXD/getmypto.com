@@ -1,0 +1,78 @@
+---
+/**
+ * ContentPage — scaffold for simple prose pages (About, Privacy, Terms,
+ * Contact). Provides SEO head, breadcrumbs, a page title/intro header, and a
+ * constrained `.prose` body via the default slot.
+ */
+import Layout from './Layout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { breadcrumbSchema } from '../lib/schema';
+
+interface Props {
+  title: string;
+  metaTitle?: string;
+  description: string;
+  path: string;
+  intro?: string;
+  updated?: string;
+}
+const { title, metaTitle, description, path, intro, updated } = Astro.props;
+
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: title, path },
+];
+---
+
+<Layout
+  title={metaTitle ?? title}
+  description={description}
+  path={path}
+  structuredData={[breadcrumbSchema(crumbs)]}
+>
+  <article class="content-page">
+    <div class="container-page">
+      <Breadcrumbs items={crumbs} />
+      <h1>{title}</h1>
+      {intro && <p class="intro">{intro}</p>}
+      {updated && <p class="updated">Last updated: {updated}</p>}
+      <div class="prose">
+        <slot />
+      </div>
+    </div>
+  </article>
+</Layout>
+
+<style>
+  .content-page {
+    padding-block: 48px 32px;
+  }
+  .content-page h1 {
+    margin-top: 20px;
+    font-size: var(--text-display-lg);
+    line-height: 1.05;
+    letter-spacing: -1.6px;
+  }
+  .intro {
+    margin-top: 16px;
+    max-width: 64ch;
+    color: var(--color-body);
+    font-size: var(--text-body-lg);
+    line-height: 1.55;
+  }
+  .updated {
+    margin-top: 12px;
+    color: var(--color-mute);
+    font-size: var(--text-body-sm);
+  }
+  .prose {
+    margin-top: 32px;
+    max-width: 720px;
+  }
+  @media (min-width: 640px) {
+    .content-page h1 {
+      font-size: 44px;
+      letter-spacing: -2px;
+    }
+  }
+</style>

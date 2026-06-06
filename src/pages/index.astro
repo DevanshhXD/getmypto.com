@@ -1,11 +1,340 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
+import Hero from '../components/Hero.astro';
+import CalculatorCard from '../components/CalculatorCard.astro';
+import FAQSection from '../components/FAQSection.astro';
+import { CALCULATORS } from '../data/calculators';
+import { SITE } from '../data/site';
+import {
+  organizationSchema,
+  webSiteSchema,
+  faqSchema,
+} from '../lib/schema';
+import type { FAQ } from '../data/calculators';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const homeFaqs: FAQ[] = [
+  {
+    question: 'How can I calculate my PTO?',
+    answer:
+      'To calculate your PTO, multiply your accrual rate (the PTO hours you earn each pay period) by the number of pay periods you have completed, add any hours carried over from last year, then subtract the PTO you have already used. Our PTO Calculator does this for you instantly — just enter your annual allowance, pay frequency, and usage.',
+  },
+  {
+    question: 'What is the formula for PTO?',
+    answer:
+      'PTO accrued = accrual rate per pay period × pay periods worked. The accrual rate is your annual PTO allowance divided by the number of pay periods in a year (52 weekly, 26 bi-weekly, 24 semi-monthly, or 12 monthly). Your balance is then carryover + accrued − used.',
+  },
+  {
+    question: 'How much is 200 hours of PTO?',
+    answer:
+      '200 hours of PTO equals 25 days off on a standard 8-hour workday (200 ÷ 8 = 25), which is five full work weeks. In dollars, it is worth 200 × your hourly rate before taxes.',
+  },
+  {
+    question: 'How do I convert PTO hours into days?',
+    answer:
+      'Divide your PTO hours by the hours in your workday — usually 8. For example, 80 hours ÷ 8 = 10 days, and 120 hours ÷ 8 = 15 days. Use the PTO Hours Calculator to convert any amount, including custom 10- or 12-hour schedules.',
+  },
+  {
+    question: 'Are these PTO calculators free?',
+    answer:
+      'Yes. Every calculator on Get My PTO is completely free, requires no sign-up, and runs entirely in your browser. We never store the numbers you enter.',
+  },
+];
+
+const structuredData = [
+  organizationSchema(),
+  webSiteSchema(),
+  faqSchema(homeFaqs),
+];
+
+const features = [
+  {
+    title: 'Instant, accurate math',
+    body: 'Every result updates live as you type. The same formulas your HR team uses — no spreadsheets, no guesswork.',
+    icon: 'M13 2L3 14h7l-1 8 10-12h-7l1-8z',
+  },
+  {
+    title: 'Private by design',
+    body: 'Calculations run entirely in your browser. We never send, save, or see the numbers you enter.',
+    icon: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
+  },
+  {
+    title: 'Built for every schedule',
+    body: 'Weekly, bi-weekly, semi-monthly, or monthly pay — plus custom 8, 10, or 12-hour workdays.',
+    icon: 'M8 2v3M16 2v3M3.5 9h17M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z',
+  },
+];
 ---
 
-<Layout>
-	<Welcome />
+<Layout
+  title={`${SITE.name} — Free PTO & Vacation Calculators`}
+  description={SITE.description}
+  path="/"
+  structuredData={structuredData}
+>
+  <Hero
+    eyebrow="Free · No sign-up · Private"
+    title="Calculate Your PTO in Seconds"
+    subtitle="Free PTO calculators for accruals, payouts, vacation balances, and paid time off planning."
+    primaryCta={{ label: 'Calculate PTO', href: '/pto-calculator' }}
+    secondaryCta={{ label: 'View All Calculators', href: '/calculators' }}
+  />
+
+  <!-- Calculator grid -->
+  <section class="grid-section" aria-labelledby="calculators-heading">
+    <div class="container-wide">
+      <div class="section-head">
+        <p class="eyebrow">The toolkit</p>
+        <h2 id="calculators-heading">Six calculators for every PTO question.</h2>
+        <p class="section-sub">
+          Pick a tool to estimate what you have earned, what you are owed, or
+          how much time off your hours add up to.
+        </p>
+      </div>
+      <div class="calc-grid">
+        {CALCULATORS.map((calc) => <CalculatorCard calculator={calc} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Feature band -->
+  <section class="features" aria-labelledby="features-heading">
+    <div class="container-wide">
+      <h2 id="features-heading" class="sr-head">Why use Get My PTO</h2>
+      <div class="feature-grid">
+        {
+          features.map((f) => (
+            <div class="feature">
+              <span class="feature-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d={f.icon} />
+                </svg>
+              </span>
+              <h3>{f.title}</h3>
+              <p>{f.body}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="how" aria-labelledby="how-heading">
+    <div class="container-page how-inner">
+      <p class="eyebrow">How it works</p>
+      <h2 id="how-heading">From hours to answers in three steps.</h2>
+      <ol class="steps">
+        <li>
+          <span class="step-num">1</span>
+          <div>
+            <h3>Pick your calculator</h3>
+            <p>Choose the tool that matches your question — earned PTO, accrual rate, payout value, or hours-to-days.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <div>
+            <h3>Enter your numbers</h3>
+            <p>Add your allowance, pay frequency, and any hours used. Defaults assume a standard full-time 8-hour day.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          <div>
+            <h3>Read your result</h3>
+            <p>See your balance, accrual, or payout update instantly — with the exact formula shown so you can trust the math.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Dark CTA band -->
+  <section class="cta-band">
+    <div class="container-page cta-inner">
+      <h2>Know exactly where your time off stands.</h2>
+      <p>Start with the PTO Calculator, or browse all six free tools.</p>
+      <div class="cta-row">
+        <a href="/pto-calculator" class="btn btn-secondary btn-lg">Calculate PTO</a>
+        <a href="/calculators" class="btn cta-ghost btn-lg">View all calculators</a>
+      </div>
+    </div>
+  </section>
+
+  <FAQSection faqs={homeFaqs} title="PTO questions, answered." />
 </Layout>
+
+<style>
+  .grid-section {
+    padding-block: 72px 56px;
+  }
+  .section-head {
+    max-width: 640px;
+    margin-bottom: 40px;
+  }
+  .section-head h2 {
+    font-size: var(--text-display-lg);
+    line-height: 40px;
+    letter-spacing: -1.28px;
+    margin-top: 12px;
+  }
+  .section-sub {
+    margin-top: 14px;
+    color: var(--color-body);
+    font-size: var(--text-body-lg);
+    line-height: 1.5;
+  }
+  .calc-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  /* Features */
+  .features {
+    padding-block: 24px 56px;
+  }
+  .sr-head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .feature-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding: 40px;
+    border-radius: var(--radius-xl);
+    background-color: var(--color-canvas);
+    box-shadow: var(--shadow-subtle);
+  }
+  .feature-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    background-color: var(--color-canvas-soft-2);
+    color: var(--color-ink);
+    margin-bottom: 14px;
+  }
+  .feature h3 {
+    font-size: var(--text-display-sm);
+    line-height: 28px;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+  .feature p {
+    color: var(--color-body);
+    font-size: var(--text-body-md);
+    line-height: 1.6;
+  }
+
+  /* How it works */
+  .how {
+    padding-block: 56px;
+  }
+  .how-inner h2 {
+    font-size: var(--text-display-lg);
+    line-height: 40px;
+    letter-spacing: -1.28px;
+    margin-top: 12px;
+    margin-bottom: 36px;
+    max-width: 22ch;
+  }
+  .steps {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+    counter-reset: step;
+  }
+  .steps li {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .step-num {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-full, 9999px);
+    border-radius: 9999px;
+    background-color: var(--color-ink);
+    color: var(--color-on-primary);
+    font-size: var(--text-body-sm);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .steps h3 {
+    font-size: var(--text-display-sm);
+    line-height: 28px;
+    letter-spacing: -0.4px;
+    margin-bottom: 4px;
+  }
+  .steps p {
+    color: var(--color-body);
+    font-size: var(--text-body-md);
+    line-height: 1.6;
+    max-width: 56ch;
+  }
+
+  /* CTA band */
+  .cta-band {
+    margin-top: 32px;
+    background-color: var(--color-ink);
+    color: var(--color-on-primary);
+    border-radius: var(--radius-xl);
+    margin-inline: 24px;
+  }
+  .cta-inner {
+    padding-block: 72px;
+    text-align: center;
+  }
+  .cta-band h2 {
+    font-size: var(--text-display-lg);
+    line-height: 40px;
+    letter-spacing: -1.28px;
+    max-width: 20ch;
+    margin-inline: auto;
+  }
+  .cta-band p {
+    margin-top: 14px;
+    color: color-mix(in srgb, var(--color-on-primary) 72%, transparent);
+    font-size: var(--text-body-lg);
+  }
+  .cta-row {
+    margin-top: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+  }
+  .cta-ghost {
+    background-color: transparent;
+    color: var(--color-on-primary);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-on-primary) 28%, transparent);
+  }
+  .cta-ghost:hover {
+    background-color: color-mix(in srgb, var(--color-on-primary) 10%, transparent);
+  }
+
+  @media (min-width: 640px) {
+    .calc-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .feature-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  @media (min-width: 960px) {
+    .calc-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

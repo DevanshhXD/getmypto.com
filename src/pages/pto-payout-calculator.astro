@@ -1,0 +1,117 @@
+---
+import CalculatorPage from '../layouts/CalculatorPage.astro';
+import CalculatorShell from '../components/CalculatorShell.astro';
+import Field from '../components/Field.astro';
+import Stat from '../components/Stat.astro';
+import ContentSection from '../components/ContentSection.astro';
+
+const rateTypeOptions = [
+  { value: 'hourly', label: 'Hourly rate' },
+  { value: 'salary', label: 'Annual salary' },
+];
+---
+
+<CalculatorPage id="pto-payout">
+  <CalculatorShell
+    calcId="pto-payout"
+    formTitle="Your payout details"
+    note="Estimate only. Supplemental wages may be withheld differently by your employer and state. Not tax advice."
+  >
+    <Field
+      id="unusedHours"
+      label="Unused PTO (hours)"
+      placeholder="e.g. 40"
+      min={0}
+      step="1"
+      suffix="hrs"
+      hint="The PTO balance you'd cash out. 40 hrs = 5 days."
+    />
+    <Field
+      id="rateType"
+      label="Pay rate type"
+      options={rateTypeOptions}
+      value="hourly"
+    />
+    <Field
+      id="rate"
+      label="Pay rate"
+      placeholder="e.g. 30"
+      min={0}
+      step="0.01"
+      prefix="$"
+      hint="Hourly rate, or annual salary if selected (÷ 2,080 hrs)."
+    />
+    <Field
+      id="taxRate"
+      label="Estimated tax rate"
+      placeholder="e.g. 22"
+      min={0}
+      max={100}
+      step="0.1"
+      suffix="%"
+      hint="Federal supplemental withholding is often 22%. Set 0 to see gross only."
+    />
+
+    <Fragment slot="results">
+      <Stat label="Net payout (after tax)" outKey="net" featured hint="Estimated take-home amount" />
+      <Stat label="Gross payout" outKey="gross" />
+      <Stat label="Estimated tax withheld" outKey="tax" />
+      <Stat label="Effective hourly rate" outKey="hourlyRate" />
+      <Stat label="PTO cashed out" outKey="hoursValue" />
+      <Stat label="Equivalent days off" outKey="days" />
+    </Fragment>
+  </CalculatorShell>
+
+  <ContentSection slot="content" id="guide" eyebrow="The formula" title="How to calculate your PTO payout">
+    <p>
+      A PTO payout is the cash value of paid time off you've earned but not used,
+      typically paid when you leave a job. The core calculation is simple:
+    </p>
+    <ul>
+      <li><strong>Gross payout</strong> = unused PTO hours × hourly rate</li>
+      <li><strong>Net payout</strong> = gross − estimated taxes withheld</li>
+    </ul>
+    <p>
+      If you're salaried, convert to an hourly rate first by dividing your annual
+      salary by 2,080 (40 hours × 52 weeks). A $62,400 salary becomes $30/hour, so
+      40 unused hours would be a <strong>$1,200</strong> gross payout.
+    </p>
+
+    <h2>How PTO payouts are taxed</h2>
+    <p>
+      The IRS treats PTO and vacation payouts as <strong>supplemental wages</strong>.
+      Employers commonly withhold federal income tax at a flat <strong>22%</strong>
+      rate on supplemental pay, on top of Social Security (6.2%), Medicare (1.45%),
+      and any state income tax. That's why the default tax field here is set to 22%
+      — but your actual liability depends on your total annual income, so the
+      withheld amount may differ from what you ultimately owe at tax time.
+    </p>
+
+    <h2>Does your employer have to pay out unused PTO?</h2>
+    <p>
+      It depends on your state and company policy. A handful of states — including
+      California, Montana, Nebraska, and others — treat earned vacation as wages
+      that <strong>must</strong> be paid out at separation, and prohibit
+      "use it or lose it" forfeiture. Many other states leave it to employer policy.
+      Always check your state labor department and your employee handbook before
+      counting on a payout.
+    </p>
+
+    <h2>Final paycheck PTO estimate</h2>
+    <p>
+      When you resign or are let go, any payout usually appears on your final
+      paycheck or a separate check. To estimate it, enter your remaining balance
+      from the <a href="/pto-calculator">PTO Calculator</a> as your unused hours
+      here. If your balance is in days, convert it with the
+      <a href="/pto-hours-calculator">PTO Hours Calculator</a> first
+      (days × 8 = hours).
+    </p>
+
+    <h2>Worth knowing</h2>
+    <ul>
+      <li>Some employers cap the number of hours eligible for payout.</li>
+      <li>Accrued sick time is often <strong>not</strong> paid out, even when PTO is.</li>
+      <li>Payouts can push you into a higher withholding bracket for that check, but it evens out when you file.</li>
+    </ul>
+  </ContentSection>
+</CalculatorPage>

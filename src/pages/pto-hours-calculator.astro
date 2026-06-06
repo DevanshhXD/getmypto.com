@@ -1,0 +1,260 @@
+---
+import CalculatorPage from '../layouts/CalculatorPage.astro';
+import CalculatorShell from '../components/CalculatorShell.astro';
+import Field from '../components/Field.astro';
+import Stat from '../components/Stat.astro';
+import ContentSection from '../components/ContentSection.astro';
+import {
+  CONVERSION_TABLE,
+  FULL_CONVERSION_TABLE,
+} from '../data/calculators';
+import { trimZeros } from '../lib/calculators';
+
+const directionOptions = [
+  { value: 'hours-to-days', label: 'Hours → Days' },
+  { value: 'days-to-hours', label: 'Days → Hours' },
+];
+---
+
+<CalculatorPage id="pto-hours">
+  <CalculatorShell
+    calcId="pto-hours"
+    formTitle="Convert PTO time"
+    note="Default workday is 8 hours. Change it for 10- or 12-hour shift schedules."
+  >
+    <Field
+      id="direction"
+      label="Convert"
+      options={directionOptions}
+      value="hours-to-days"
+    />
+    <Field
+      id="amount"
+      label="Amount to convert"
+      placeholder="e.g. 80"
+      min={0}
+      step="1"
+      hint="Enter PTO hours (or days, if converting the other way)."
+    />
+    <Field
+      id="hoursPerDay"
+      label="Hours per workday"
+      placeholder="e.g. 8"
+      min={1}
+      max={24}
+      step="0.5"
+      suffix="hrs"
+      hint="8 = standard · 10 = four-day week · 12 = shift work."
+    />
+
+    <Fragment slot="results">
+      <Stat label="Result" outKey="headline" featured hint="Based on your workday length" />
+      <Stat label="Calculation" outKey="sub" />
+      <Stat label="Breakdown" outKey="breakdown" hint="Whole weeks, days, and leftover hours" />
+    </Fragment>
+  </CalculatorShell>
+
+  <!-- Featured conversion table (major SEO block) -->
+  <section slot="after-calc" class="conv" id="chart" aria-labelledby="conv-heading">
+    <div class="container-page">
+      <h2 id="conv-heading" class="conv-title">PTO hours to days conversion chart</h2>
+      <p class="conv-sub">
+        The most-searched PTO hour amounts converted to days off across common
+        workday lengths. A standard full-time day is 8 hours.
+      </p>
+      <div class="table-scroll">
+        <table class="conv-table">
+          <thead>
+            <tr>
+              <th scope="col">PTO hours</th>
+              <th scope="col">8-hour day</th>
+              <th scope="col">10-hour day</th>
+              <th scope="col">12-hour day</th>
+              <th scope="col">Equivalent</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              CONVERSION_TABLE.map((row) => (
+                <tr>
+                  <th scope="row">{row.hours} hours</th>
+                  <td>{trimZeros(row.days8, 3)} days</td>
+                  <td>{trimZeros(row.days10, 3)} days</td>
+                  <td>{trimZeros(row.days12, 3)} days</td>
+                  <td class="note">{row.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <details class="full-table">
+        <summary>Show the full hours-to-days table (8–240 hours)</summary>
+        <div class="table-scroll">
+          <table class="conv-table">
+            <thead>
+              <tr>
+                <th scope="col">PTO hours</th>
+                <th scope="col">8-hour day</th>
+                <th scope="col">10-hour day</th>
+                <th scope="col">12-hour day</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                FULL_CONVERSION_TABLE.map((row) => (
+                  <tr>
+                    <th scope="row">{row.hours} hours</th>
+                    <td>{trimZeros(row.days8, 3)} days</td>
+                    <td>{trimZeros(row.days10, 3)} days</td>
+                    <td>{trimZeros(row.days12, 3)} days</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <ContentSection slot="content" id="guide" eyebrow="The formula" title="How to convert PTO hours into days">
+    <p>
+      Converting PTO hours into days takes one division: divide your total PTO
+      hours by the number of hours in your workday. Most U.S. employers use an
+      8-hour day, so:
+    </p>
+    <ul>
+      <li><strong>PTO days</strong> = PTO hours ÷ hours per workday</li>
+      <li><strong>PTO hours</strong> = PTO days × hours per workday</li>
+    </ul>
+    <p>
+      For example, <strong>80 hours ÷ 8 = 10 days</strong>, and
+      <strong>120 hours ÷ 8 = 15 days</strong>. If you work four 10-hour days a
+      week, divide by 10 instead; for 12-hour shifts, divide by 12.
+    </p>
+
+    <h2>How different schedules change the answer</h2>
+    <p>
+      The same number of PTO hours buys fewer "days" when each day is longer,
+      because each day off consumes more hours. 80 hours of PTO is 10 days on an
+      8-hour schedule, 8 days on a 10-hour schedule, and about 6.67 days on a
+      12-hour schedule. Always match the workday length to how your employer
+      defines a day of PTO.
+    </p>
+
+    <h2>Quick answers to common conversions</h2>
+    <p>Assuming a standard 8-hour workday:</p>
+    <ul>
+      <li><strong>40 hours of PTO</strong> = 5 days (one work week)</li>
+      <li><strong>47 hours of PTO</strong> = 5.875 days (about 5 days, 7 hours)</li>
+      <li><strong>52 hours of PTO</strong> = 6.5 days</li>
+      <li><strong>70 hours of PTO</strong> = 8.75 days</li>
+      <li><strong>72 hours of PTO</strong> = 9 days</li>
+      <li><strong>80 hours of PTO</strong> = 10 days (two work weeks)</li>
+      <li><strong>120 hours of PTO</strong> = 15 days (three work weeks)</li>
+      <li><strong>160 hours of PTO</strong> = 20 days (four work weeks)</li>
+      <li><strong>200 hours of PTO</strong> = 25 days (five work weeks)</li>
+    </ul>
+
+    <h2>What is one hour of PTO worth?</h2>
+    <p>
+      In time, one hour of PTO is one-eighth of a standard 8-hour day. In money,
+      one hour of PTO equals one hour of your regular pay — at $25/hour, a single
+      PTO hour is worth $25 before taxes. To value a full balance, use the
+      <a href="/pto-payout-calculator">PTO Payout Calculator</a>.
+    </p>
+
+    <h2>Why convert PTO hours to days?</h2>
+    <p>
+      Employers usually track PTO in hours because accrual happens per pay period,
+      but people plan time off in days. Converting helps you answer practical
+      questions: how many days off do I really have, can I cover a week-long trip,
+      and how much will I have banked by a target date? Pair this with the
+      <a href="/pto-calculator">PTO Calculator</a> to project a future balance,
+      or the <a href="/pto-accrual-calculator">PTO Accrual Calculator</a> to see
+      how fast those hours add up.
+    </p>
+  </ContentSection>
+</CalculatorPage>
+
+<style>
+  .conv {
+    padding-block: 16px 24px;
+  }
+  .conv-title {
+    font-size: var(--text-display-md);
+    line-height: 32px;
+    letter-spacing: -0.96px;
+    margin-bottom: 8px;
+  }
+  .conv-sub {
+    color: var(--color-body);
+    font-size: var(--text-body-md);
+    line-height: 1.6;
+    max-width: 64ch;
+    margin-bottom: 24px;
+  }
+  .table-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-canvas);
+  }
+  .conv-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-body-sm);
+    min-width: 520px;
+  }
+  .conv-table thead th {
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--color-mute);
+    font-weight: 400;
+    padding: 14px 16px;
+    background-color: var(--color-canvas-soft);
+    border-bottom: 1px solid var(--color-hairline);
+    white-space: nowrap;
+  }
+  .conv-table tbody th,
+  .conv-table tbody td {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--color-hairline);
+    font-variant-numeric: tabular-nums;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .conv-table tbody th {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .conv-table tbody td {
+    color: var(--color-body);
+  }
+  .conv-table tbody tr:last-child th,
+  .conv-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+  .conv-table .note {
+    color: var(--color-mute);
+    white-space: normal;
+  }
+  .full-table {
+    margin-top: 16px;
+  }
+  .full-table summary {
+    cursor: pointer;
+    color: var(--color-link);
+    font-size: var(--text-body-sm);
+    font-weight: 500;
+    padding: 8px 0;
+  }
+  .full-table[open] summary {
+    margin-bottom: 12px;
+  }
+</style>

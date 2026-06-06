@@ -1,0 +1,44 @@
+---
+/**
+ * ContentSection — scoped rich-text container for long-form SEO content
+ * beneath each calculator. Renders children inside a `.prose` wrapper with a
+ * constrained measure. Use the default slot for headings/paragraphs/lists.
+ */
+interface Props {
+  title?: string;
+  id?: string;
+  eyebrow?: string;
+}
+const { title, id, eyebrow } = Astro.props;
+---
+
+<section class="content-section" id={id}>
+  <div class="container-page">
+    <div class="content-inner">
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      {title && <h2 class="content-title">{title}</h2>}
+      <div class="prose">
+        <slot />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .content-section {
+    padding-block: 40px;
+  }
+  .content-inner {
+    max-width: 760px;
+  }
+  .eyebrow {
+    margin-bottom: 12px;
+  }
+  .content-title {
+    font-size: var(--text-display-lg);
+    line-height: 40px;
+    letter-spacing: -1.28px;
+    margin-bottom: 20px;
+    max-width: 24ch;
+  }
+</style>

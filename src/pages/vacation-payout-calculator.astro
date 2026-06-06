@@ -1,0 +1,136 @@
+---
+import CalculatorPage from '../layouts/CalculatorPage.astro';
+import CalculatorShell from '../components/CalculatorShell.astro';
+import Field from '../components/Field.astro';
+import Stat from '../components/Stat.astro';
+import ContentSection from '../components/ContentSection.astro';
+
+const unitOptions = [
+  { value: 'hours', label: 'Hours' },
+  { value: 'days', label: 'Days' },
+  { value: 'weeks', label: 'Weeks' },
+];
+const rateTypeOptions = [
+  { value: 'hourly', label: 'Hourly rate' },
+  { value: 'salary', label: 'Annual salary' },
+];
+---
+
+<CalculatorPage id="vacation-payout">
+  <CalculatorShell
+    calcId="vacation-payout"
+    formTitle="Your payout details"
+    note="Estimate only. Payout rules vary by state and employer. Not tax advice."
+  >
+    <Field
+      id="unused"
+      label="Unused vacation"
+      placeholder="e.g. 5"
+      min={0}
+      step="0.5"
+      hint="Enter the amount, then pick the unit on the right."
+    />
+    <Field
+      id="unit"
+      label="Vacation unit"
+      options={unitOptions}
+      value="days"
+    />
+    <Field
+      id="hoursPerDay"
+      label="Hours per workday"
+      placeholder="e.g. 8"
+      min={1}
+      max={24}
+      step="0.5"
+      suffix="hrs"
+      hint="Used to convert days or weeks into payable hours."
+    />
+    <Field
+      id="rateType"
+      label="Pay rate type"
+      options={rateTypeOptions}
+      value="hourly"
+    />
+    <Field
+      id="rate"
+      label="Pay rate"
+      placeholder="e.g. 28"
+      min={0}
+      step="0.01"
+      prefix="$"
+      hint="Hourly rate, or annual salary if selected (÷ 2,080 hrs)."
+    />
+    <Field
+      id="taxRate"
+      label="Estimated tax rate"
+      placeholder="e.g. 22"
+      min={0}
+      max={100}
+      step="0.1"
+      suffix="%"
+      hint="Federal supplemental withholding is often 22%. Set 0 for gross only."
+    />
+
+    <Fragment slot="results">
+      <Stat label="Net payout (after tax)" outKey="net" featured hint="Estimated take-home amount" />
+      <Stat label="Gross payout" outKey="gross" />
+      <Stat label="Estimated tax withheld" outKey="tax" />
+      <Stat label="Effective hourly rate" outKey="hourlyRate" />
+      <Stat label="Vacation cashed out" outKey="hoursValue" />
+      <Stat label="Equivalent days off" outKey="days" />
+    </Fragment>
+  </CalculatorShell>
+
+  <ContentSection slot="content" id="guide" eyebrow="The formula" title="How to calculate a vacation payout">
+    <p>
+      A vacation payout is the cash value of vacation time you've earned but not
+      taken — usually paid out when you leave a job. The math mirrors a
+      <a href="/pto-payout-calculator">PTO payout</a>:
+    </p>
+    <ul>
+      <li><strong>Payable hours</strong> = unused vacation days × hours per workday</li>
+      <li><strong>Gross payout</strong> = payable hours × hourly rate</li>
+      <li><strong>Net payout</strong> = gross − estimated taxes</li>
+    </ul>
+    <p>
+      Five unused vacation days on an 8-hour schedule is 40 hours. At $28/hour,
+      that's a <strong>$1,120</strong> gross payout — roughly <strong>$874</strong>
+      after a 22% supplemental withholding.
+    </p>
+
+    <h2>Is unused vacation paid out when you quit?</h2>
+    <p>
+      It depends on where you work. Several states treat earned vacation as
+      wages that must be paid at separation and bar forfeiture policies. Others
+      allow employers to set their own rules, including caps or
+      "use it or lose it" provisions where legal. Check your state labor agency
+      and your employee handbook to confirm what applies to your situation.
+    </p>
+
+    <h2>How vacation payouts are taxed</h2>
+    <p>
+      Like any supplemental wage, a vacation payout is taxable. Employers
+      frequently apply a flat <strong>22%</strong> federal withholding rate,
+      plus Social Security, Medicare, and any state tax. Withholding isn't the
+      same as your final tax bill — if too much is withheld, you'll see it back
+      when you file. Set the tax field to 0% in the calculator to view the gross
+      amount on its own.
+    </p>
+
+    <h2>Salaried employees</h2>
+    <p>
+      If you're salaried, switch the rate type to <strong>Annual salary</strong>
+      and we'll convert it to an hourly rate at 2,080 hours per year. A $72,800
+      salary is $35/hour, so 10 unused vacation days (80 hours) would be a
+      $2,800 gross payout.
+    </p>
+
+    <h2>Before you count on it</h2>
+    <ul>
+      <li>Confirm whether your balance includes hours that are still pending approval.</li>
+      <li>Check for a payout cap — some policies limit the hours eligible for cash-out.</li>
+      <li>Ask whether the payout lands on your final regular check or a separate one.</li>
+    </ul>
+  </ContentSection>
+</CalculatorPage>

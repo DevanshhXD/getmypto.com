@@ -1,0 +1,285 @@
+---
+/**
+ * Site header — sticky top nav.
+ * Logo left, link row + CTA right. Mobile menu uses a native <details>
+ * disclosure so it works with zero JavaScript and stays accessible.
+ */
+import { NAV_LINKS, SITE } from '../data/site';
+
+const path = Astro.url.pathname;
+const isActive = (href: string) =>
+  href !== '/' && path.startsWith(href.split('#')[0]);
+---
+
+<header class="site-header">
+  <div class="container-wide bar">
+    <a href="/" class="brand" aria-label={`${SITE.name} home`}>
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 2v3M16 2v3M3.5 9h17" />
+          <rect x="3.5" y="5" width="17" height="16" rx="2.5" />
+          <path d="M9 14l2 2 4-4" />
+        </svg>
+      </span>
+      <span class="brand-name">{SITE.name}</span>
+    </a>
+
+    <!-- Desktop nav -->
+    <nav class="nav-desktop" aria-label="Primary">
+      {
+        NAV_LINKS.map((link) => (
+          <a
+            href={link.href}
+            class:list={['nav-link', { active: isActive(link.href) }]}
+            aria-current={isActive(link.href) ? 'page' : undefined}
+          >
+            {link.label}
+          </a>
+        ))
+      }
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark theme">
+        <svg class="icon-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
+        <svg class="icon-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></svg>
+      </button>
+      <a href="/pto-calculator" class="btn btn-primary btn-md nav-cta">Calculate PTO</a>
+    </nav>
+
+    <!-- Mobile controls -->
+    <div class="mobile-controls">
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark theme">
+        <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
+        <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></svg>
+      </button>
+
+      <!-- Mobile menu (no-JS disclosure) -->
+      <details class="nav-mobile">
+        <summary aria-label="Toggle navigation menu">
+          <svg class="icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
+          <svg class="icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </summary>
+        <nav class="mobile-panel" aria-label="Mobile">
+          {
+            NAV_LINKS.map((link) => (
+              <a
+                href={link.href}
+                class:list={['mobile-link', { active: isActive(link.href) }]}
+                aria-current={isActive(link.href) ? 'page' : undefined}
+              >
+                {link.label}
+              </a>
+            ))
+          }
+          <a href="/pto-calculator" class="btn btn-primary btn-md mobile-cta">Calculate PTO</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+<script is:inline>
+  (function () {
+    var root = document.documentElement;
+    var toggles = document.querySelectorAll('[data-theme-toggle]');
+
+    function label(theme) {
+      return theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+    }
+    function sync(theme) {
+      toggles.forEach(function (btn) {
+        btn.setAttribute('aria-label', label(theme));
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      });
+    }
+
+    var current = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    sync(current);
+
+    // Enable color transitions only after the first paint so the initial
+    // (correct) theme never animates in from the default.
+    requestAnimationFrame(function () {
+      root.classList.add('theme-anim');
+    });
+
+    toggles.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        current = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        if (current === 'dark') root.setAttribute('data-theme', 'dark');
+        else root.removeAttribute('data-theme');
+        try {
+          localStorage.setItem('theme', current);
+        } catch (e) {}
+        sync(current);
+      });
+    });
+  })();
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background-color: color-mix(in srgb, var(--color-canvas) 85%, transparent);
+    backdrop-filter: saturate(180%) blur(12px);
+    border-bottom: 1px solid var(--color-hairline);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    text-decoration: none;
+    color: var(--color-ink);
+    font-weight: 600;
+    font-size: 17px;
+    letter-spacing: -0.4px;
+  }
+  .brand-mark {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: var(--radius-md);
+    background-color: var(--color-ink);
+    color: var(--color-on-primary);
+  }
+
+  /* Desktop nav */
+  .nav-desktop {
+    display: none;
+    align-items: center;
+    gap: 2px;
+  }
+  .nav-link {
+    color: var(--color-body);
+    font-size: var(--text-body-sm);
+    text-decoration: none;
+    padding: 7px 12px;
+    border-radius: var(--radius-full, 9999px);
+    border-radius: 9999px;
+    transition: color 0.15s ease, background-color 0.15s ease;
+  }
+  .nav-link:hover {
+    color: var(--color-ink);
+    background-color: var(--color-canvas-soft-2);
+  }
+  .nav-link.active {
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+  .nav-cta {
+    margin-left: 10px;
+  }
+
+  /* Theme toggle (shared by desktop nav + mobile bar) */
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-left: 4px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    color: var(--color-body);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .theme-toggle:hover {
+    background-color: var(--color-canvas-soft-2);
+    color: var(--color-ink);
+  }
+  /* Show the icon that represents the theme you'd switch TO. */
+  .theme-toggle .icon-sun {
+    display: none;
+  }
+  :global(html[data-theme='dark']) .theme-toggle .icon-moon {
+    display: none;
+  }
+  :global(html[data-theme='dark']) .theme-toggle .icon-sun {
+    display: block;
+  }
+
+  /* Mobile controls cluster */
+  .mobile-controls {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  /* Mobile disclosure */
+  .nav-mobile {
+    position: relative;
+  }
+  .nav-mobile summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-sm);
+    color: var(--color-ink);
+    cursor: pointer;
+    list-style: none;
+  }
+  .nav-mobile summary::-webkit-details-marker {
+    display: none;
+  }
+  .nav-mobile summary:hover {
+    background-color: var(--color-canvas-soft-2);
+  }
+  .nav-mobile .icon-close {
+    display: none;
+  }
+  .nav-mobile[open] .icon-open {
+    display: none;
+  }
+  .nav-mobile[open] .icon-close {
+    display: block;
+  }
+  .mobile-panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 12px);
+    width: min(82vw, 280px);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px;
+    background-color: var(--color-canvas);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-modal);
+  }
+  .mobile-link {
+    color: var(--color-body);
+    text-decoration: none;
+    font-size: var(--text-body-md);
+    padding: 11px 12px;
+    border-radius: var(--radius-sm);
+  }
+  .mobile-link:hover,
+  .mobile-link.active {
+    color: var(--color-ink);
+    background-color: var(--color-canvas-soft);
+  }
+  .mobile-cta {
+    margin-top: 6px;
+    width: 100%;
+  }
+
+  @media (min-width: 880px) {
+    .nav-desktop {
+      display: flex;
+    }
+    .mobile-controls {
+      display: none;
+    }
+  }
+</style>

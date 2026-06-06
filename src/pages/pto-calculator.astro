@@ -1,0 +1,119 @@
+---
+import CalculatorPage from '../layouts/CalculatorPage.astro';
+import CalculatorShell from '../components/CalculatorShell.astro';
+import Field from '../components/Field.astro';
+import Stat from '../components/Stat.astro';
+import ContentSection from '../components/ContentSection.astro';
+
+const frequencyOptions = [
+  { value: 'weekly', label: 'Weekly (52 / year)' },
+  { value: 'biweekly', label: 'Bi-weekly (26 / year)' },
+  { value: 'semimonthly', label: 'Semi-monthly (24 / year)' },
+  { value: 'monthly', label: 'Monthly (12 / year)' },
+];
+---
+
+<CalculatorPage id="pto">
+  <CalculatorShell
+    calcId="pto"
+    formTitle="Your PTO details"
+    note="All math runs in your browser. Nothing you type is sent or stored."
+  >
+    <Field
+      id="annualHours"
+      label="Annual PTO allowance (hours)"
+      placeholder="e.g. 120"
+      min={0}
+      step="1"
+      suffix="hrs"
+      hint="Two weeks = 80 hrs · three weeks = 120 hrs · four weeks = 160 hrs."
+    />
+    <Field
+      id="frequency"
+      label="Pay frequency"
+      options={frequencyOptions}
+      value="biweekly"
+    />
+    <Field
+      id="periodsCompleted"
+      label="Pay periods completed"
+      placeholder="e.g. 13"
+      min={0}
+      step="1"
+      hint="How many paychecks you've received so far this year."
+    />
+    <Field
+      id="carryover"
+      label="Carryover balance (hours)"
+      placeholder="e.g. 16"
+      min={0}
+      step="1"
+      suffix="hrs"
+      hint="PTO carried over from last year. Use 0 if none."
+    />
+    <Field
+      id="used"
+      label="PTO already used (hours)"
+      placeholder="e.g. 24"
+      min={0}
+      step="1"
+      suffix="hrs"
+    />
+
+    <Fragment slot="results">
+      <Stat label="PTO remaining" outKey="remaining" featured hint="Available balance you can still take" />
+      <Stat label="In days" outKey="remainingDays" />
+      <Stat label="Accrual rate" outKey="rate" />
+      <Stat label="Earned this year" outKey="earned" />
+      <Stat label="Total available (carryover + earned)" outKey="available" />
+    </Fragment>
+  </CalculatorShell>
+
+  <ContentSection slot="content" id="guide" eyebrow="The formula" title="How to calculate your PTO balance">
+    <p>
+      Your paid time off balance comes down to a simple chain of arithmetic.
+      First find how much PTO you earn each pay period, multiply it by the
+      number of periods you've worked, then adjust for carryover and usage:
+    </p>
+    <ul>
+      <li><strong>Accrual rate</strong> = annual PTO hours ÷ pay periods per year</li>
+      <li><strong>Earned</strong> = accrual rate × pay periods completed</li>
+      <li><strong>Available</strong> = carryover + earned</li>
+      <li><strong>Remaining</strong> = available − PTO used</li>
+    </ul>
+    <p>
+      For example, with a <strong>120-hour</strong> annual allowance paid
+      bi-weekly, your accrual rate is 120 ÷ 26 = <strong>4.62 hours</strong> per
+      paycheck. After 13 pay periods you've earned about 60 hours. Add 16 hours
+      of carryover and subtract 24 hours used, and your remaining balance is
+      <strong>52 hours</strong> — or 6.5 standard days off.
+    </p>
+
+    <h2>PTO earned vs. PTO remaining</h2>
+    <p>
+      <strong>PTO earned</strong> is everything you've accrued so far this year.
+      <strong>PTO remaining</strong> is what's left once you subtract the time
+      you've already taken or scheduled. Most employers show the remaining
+      figure on your pay stub, but knowing the breakdown helps you plan ahead —
+      especially near year-end when carryover caps may apply.
+    </p>
+
+    <h2>What counts as PTO?</h2>
+    <p>
+      Many U.S. employers use a single combined PTO bank that covers vacation,
+      personal days, and sometimes sick time. Others keep separate buckets for
+      vacation and sick leave. If your company separates them, run this
+      calculator once per bank, or use the dedicated
+      <a href="/vacation-accrual-calculator">vacation accrual calculator</a>
+      for your vacation allowance.
+    </p>
+
+    <h2>Tips for an accurate estimate</h2>
+    <ul>
+      <li>Use your <strong>gross</strong> annual allowance before any unpaid adjustments.</li>
+      <li>Count only the pay periods that have actually closed — not the current in-progress one.</li>
+      <li>Include scheduled-but-not-yet-taken PTO in the "used" field to see your true available balance.</li>
+      <li>If you started mid-year, set pay periods completed to the number since your hire or accrual start date.</li>
+    </ul>
+  </ContentSection>
+</CalculatorPage>

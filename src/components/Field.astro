@@ -1,0 +1,106 @@
+---
+/**
+ * Field — a labeled form control (number input or select) used inside
+ * calculator forms. Keeps label/hint/input markup consistent and accessible.
+ */
+interface Option {
+  value: string;
+  label: string;
+}
+
+interface Props {
+  id: string;
+  label: string;
+  type?: 'number' | 'text';
+  /** When provided, renders a <select> instead of an input. */
+  options?: Option[];
+  value?: string | number;
+  placeholder?: string;
+  hint?: string;
+  min?: number;
+  max?: number;
+  step?: number | string;
+  prefix?: string;
+  suffix?: string;
+  inputmode?: string;
+}
+
+const {
+  id,
+  label,
+  type = 'number',
+  options,
+  value,
+  placeholder,
+  hint,
+  min,
+  max,
+  step,
+  prefix,
+  suffix,
+  inputmode = 'decimal',
+} = Astro.props;
+---
+
+<div class="field">
+  <label class="field-label" for={id}>{label}</label>
+  {
+    options ? (
+      <select id={id} class="field-select" data-calc-input>
+        {options.map((opt) => (
+          <option value={opt.value} selected={String(value) === opt.value}>
+            {opt.label}
+          </option>
+        ))}
+      </select>
+    ) : (
+      <div class:list={['input-wrap', { 'has-prefix': prefix, 'has-suffix': suffix }]}>
+        {prefix && <span class="affix prefix" aria-hidden="true">{prefix}</span>}
+        <input
+          id={id}
+          class="field-input"
+          type={type}
+          value={value}
+          placeholder={placeholder}
+          min={min}
+          max={max}
+          step={step}
+          inputmode={inputmode as any}
+          data-calc-input
+          autocomplete="off"
+        />
+        {suffix && <span class="affix suffix">{suffix}</span>}
+      </div>
+    )
+  }
+  {hint && <p class="field-hint">{hint}</p>}
+</div>
+
+<style>
+  .field {
+    display: block;
+  }
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .affix {
+    position: absolute;
+    color: var(--color-mute);
+    font-size: var(--text-body-sm);
+    pointer-events: none;
+  }
+  .prefix {
+    left: 12px;
+  }
+  .suffix {
+    right: 12px;
+  }
+  .has-prefix :global(.field-input) {
+    padding-left: 26px;
+  }
+  .has-suffix :global(.field-input) {
+    padding-right: 52px;
+  }
+</style>

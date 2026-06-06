@@ -1,0 +1,506 @@
+/* ============================================================================
+   Get My PTO — Global stylesheet
+   Tailwind CSS v4 (CSS-first config). Design tokens derived from DESIGN.md
+   (Vercel-inspired system: ink + gray scale, Geist type, stacked shadows).
+   ============================================================================ */
+
+@import 'tailwindcss';
+
+/* Self-hosted variable fonts (Geist + Geist Mono) */
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+
+/* ----------------------------------------------------------------------------
+   Design tokens — exposed as Tailwind utilities via @theme.
+   Keep these top-level (not nested) per Tailwind v4 requirements.
+   ---------------------------------------------------------------------------- */
+@theme {
+  /* Fonts */
+  --font-sans: 'Geist Variable', Inter, system-ui, -apple-system, 'Segoe UI',
+    sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo,
+    Monaco, monospace;
+
+  /* ---- Color system (DESIGN.md) ---- */
+  --color-ink: #171717; /* primary / headings / body on light */
+  --color-on-primary: #ffffff;
+  --color-body: #4d4d4d; /* secondary text */
+  --color-mute: #6e6e6e; /* lowest-priority text, placeholders — AA on canvas */
+  --color-hairline: #ebebeb; /* 1px dividers, borders */
+  --color-hairline-strong: #a1a1a1;
+
+  --color-canvas: #ffffff; /* card / dialog surface */
+  --color-canvas-soft: #fafafa; /* default page background (98% white) */
+  --color-canvas-soft-2: #f5f5f5; /* deeper inset surface */
+
+  --color-link: #0070f3;
+  --color-link-deep: #0761d1;
+  --color-link-bg-soft: #d3e5ff;
+
+  --color-success: #0070f3;
+  --color-error: #ee0000;
+  --color-error-soft: #f7d4d6;
+  --color-error-deep: #c50000;
+  --color-warning: #f5a623;
+  --color-warning-soft: #ffefcf;
+  --color-warning-deep: #ab570a;
+
+  --color-violet: #7928ca;
+  --color-cyan: #50e3c2;
+  --color-highlight-pink: #ff0080;
+
+  /* Brand mesh-gradient stops (hero atmospheric backdrop only) */
+  --color-grad-develop-start: #007cf0;
+  --color-grad-develop-end: #00dfd8;
+  --color-grad-preview-start: #7928ca;
+  --color-grad-preview-end: #ff0080;
+  --color-grad-ship-start: #ff4d4d;
+  --color-grad-ship-end: #f9cb28;
+
+  /* ---- Radius scale ---- */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill-sm: 64px;
+  --radius-pill: 100px;
+
+  /* ---- Spacing scale (4px base) ---- */
+  --spacing: 4px;
+
+  /* ---- Container ---- */
+  --breakpoint-2xl: 1400px;
+
+  /* ---- Type scale (Geist, negative tracking on display) ---- */
+  --text-display-xl: 48px;
+  --text-display-xl--line-height: 48px;
+  --text-display-xl--letter-spacing: -2.4px;
+  --text-display-xl--font-weight: 600;
+
+  --text-display-lg: 32px;
+  --text-display-lg--line-height: 40px;
+  --text-display-lg--letter-spacing: -1.28px;
+  --text-display-lg--font-weight: 600;
+
+  --text-display-md: 24px;
+  --text-display-md--line-height: 32px;
+  --text-display-md--letter-spacing: -0.96px;
+  --text-display-md--font-weight: 600;
+
+  --text-display-sm: 20px;
+  --text-display-sm--line-height: 28px;
+  --text-display-sm--letter-spacing: -0.6px;
+  --text-display-sm--font-weight: 600;
+
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 28px;
+
+  --text-body-md: 16px;
+  --text-body-md--line-height: 24px;
+
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 20px;
+  --text-body-sm--letter-spacing: -0.28px;
+
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+
+  --text-code: 13px;
+  --text-code--line-height: 20px;
+
+  /* ---- Stacked shadow ladder (DESIGN.md elevation) ---- */
+  --shadow-hairline: 0 0 0 1px #00000014;
+  --shadow-subtle: 0 0 0 1px #00000014, 0px 1px 1px #00000005,
+    0px 2px 2px #0000000a;
+  --shadow-soft: 0 0 0 1px #00000014, 0px 2px 2px #0000000a,
+    0px 8px 8px -8px #0000000a;
+  --shadow-float: 0 0 0 1px #00000014, 0px 2px 2px #0000000a,
+    0px 8px 16px -4px #0000000a;
+  --shadow-modal: 0 0 0 1px #00000014, 0px 1px 1px #00000005,
+    0px 8px 16px -4px #0000000a, 0px 24px 32px -8px #0000000f;
+}
+
+/* ----------------------------------------------------------------------------
+   Dark theme — token overrides applied when <html data-theme="dark">.
+   The pre-paint script in Layout.astro sets the attribute before first paint,
+   so there is no flash. Light + dark only (no system mode). Values are tuned
+   to keep WCAG AA contrast on body text and interactive elements.
+   ---------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Text */
+  --color-ink: #ededed; /* primary / headings / body on dark */
+  --color-on-primary: #0a0a0a; /* text on the now-light primary button */
+  --color-body: #a1a1a1; /* secondary text — ~7.6:1 on canvas-soft */
+  --color-mute: #8a8a8a; /* lowest priority / placeholders — ~5:1 on inputs */
+  --color-hairline: #2a2a2a; /* 1px dividers, borders */
+  --color-hairline-strong: #4d4d4d;
+
+  /* Surfaces (page darkest → cards lifted → chips/inset highest) */
+  --color-canvas: #161616; /* card / dialog surface */
+  --color-canvas-soft: #0a0a0a; /* default page background */
+  --color-canvas-soft-2: #242424; /* chips, hover, inset surfaces */
+
+  /* Links — brighter blue reads better on near-black */
+  --color-link: #4ca6ff;
+  --color-link-deep: #7cc0ff;
+  --color-link-bg-soft: #16365c; /* focus glow + soft fills */
+
+  --color-success: #4ca6ff;
+  --color-error: #ff6166;
+  --color-error-soft: #3a1719;
+  --color-error-deep: #ff8a8e;
+  --color-warning: #f5a623;
+  --color-warning-soft: #3a2c12;
+  --color-warning-deep: #f5c373;
+
+  /* Elevation — swap the dark hairline ring for a light translucent edge
+     and deepen the drop shadows so cards still read on a dark canvas. */
+  --shadow-hairline: 0 0 0 1px #ffffff14;
+  --shadow-subtle: 0 0 0 1px #ffffff12, 0px 1px 1px #00000040,
+    0px 2px 2px #00000033;
+  --shadow-soft: 0 0 0 1px #ffffff12, 0px 2px 2px #00000040,
+    0px 8px 8px -8px #00000059;
+  --shadow-float: 0 0 0 1px #ffffff14, 0px 2px 2px #00000040,
+    0px 8px 16px -4px #00000066;
+  --shadow-modal: 0 0 0 1px #ffffff1a, 0px 1px 1px #00000040,
+    0px 8px 16px -4px #00000066, 0px 24px 32px -8px #0000008c;
+}
+
+/* ----------------------------------------------------------------------------
+   Base layer — minimal element defaults on top of Preflight.
+   ---------------------------------------------------------------------------- */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    /* Offset in-page anchors so headings clear the 64px sticky header. */
+    scroll-padding-top: 80px;
+    font-feature-settings: 'ss01', 'cv01';
+  }
+
+  body {
+    background-color: var(--color-canvas-soft);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body-md);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Selection matches the ink brand (token-based so it inverts in dark mode) */
+  ::selection {
+    background-color: var(--color-ink);
+    color: var(--color-canvas);
+  }
+
+  /* Smooth the surface/text swap when toggling themes. Scoped to color
+     properties so layout-affecting transitions are never introduced, and
+     gated behind a class the toggle adds only after the initial paint. */
+  html.theme-anim,
+  html.theme-anim *,
+  html.theme-anim *::before,
+  html.theme-anim *::after {
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease,
+      fill 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  /* Consistent, accessible focus ring across interactive elements */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+    border-radius: var(--radius-xs);
+  }
+
+  /* Headings inherit the geometric sans; weight capped at 600 per brand */
+  :where(h1, h2, h3, h4, h5, h6) {
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   Small, stable component classes (intentional, override-friendly).
+   Buttons, cards, inputs, badges, prose. Variants kept separate from base.
+   ---------------------------------------------------------------------------- */
+@layer components {
+  /* ---- Buttons (marketing 100px pill scale) ---- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-pill);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease,
+      border-color 0.15s ease,
+      transform 0.15s ease,
+      box-shadow 0.15s ease;
+    cursor: pointer;
+    text-decoration: none;
+    user-select: none;
+  }
+  .btn:active {
+    transform: translateY(0.5px);
+  }
+  .btn-lg {
+    height: 48px;
+    padding-inline: 22px;
+    font-size: var(--text-body-md);
+  }
+  .btn-md {
+    height: 40px;
+    padding-inline: 18px;
+    font-size: var(--text-body-sm);
+  }
+  .btn-primary {
+    background-color: var(--color-ink);
+    color: var(--color-on-primary);
+  }
+  .btn-primary:hover {
+    background-color: #000000;
+  }
+  .btn-secondary {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    box-shadow: inset 0 0 0 1px var(--color-hairline);
+  }
+  .btn-secondary:hover {
+    background-color: var(--color-canvas-soft-2);
+    box-shadow: inset 0 0 0 1px var(--color-hairline-strong);
+  }
+
+  /* ---- Surface card ---- */
+  .card {
+    background-color: var(--color-canvas);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-subtle);
+  }
+
+  /* ---- Form inputs ---- */
+  .field-label {
+    display: block;
+    font-size: var(--text-body-sm);
+    font-weight: 500;
+    color: var(--color-ink);
+    margin-bottom: 6px;
+  }
+  .field-hint {
+    font-size: var(--text-caption);
+    color: var(--color-mute);
+    margin-top: 6px;
+  }
+  .field-input,
+  .field-select {
+    width: 100%;
+    height: 44px;
+    padding-inline: 12px;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-body-md);
+    font-family: inherit;
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+  .field-input::placeholder {
+    color: var(--color-mute);
+  }
+  .field-input:focus,
+  .field-select:focus {
+    outline: none;
+    border-color: var(--color-link);
+    box-shadow: 0 0 0 3px var(--color-link-bg-soft);
+  }
+  .field-select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236e6e6e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+  }
+
+  /* ---- Badge / eyebrow ---- */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    letter-spacing: 0.02em;
+    color: var(--color-body);
+    text-transform: uppercase;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background-color: var(--color-canvas-soft);
+    color: var(--color-body);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-caption);
+    padding: 4px 10px;
+  }
+
+  /* ---- Inline link in body copy ---- */
+  .link {
+    color: var(--color-link);
+    text-decoration: none;
+  }
+  .link:hover {
+    text-decoration: underline;
+    color: var(--color-link-deep);
+  }
+
+  /* ---- Scoped rich-text for long-form SEO content ---- */
+  .prose {
+    color: var(--color-body);
+    font-size: var(--text-body-md);
+    line-height: 1.7;
+  }
+  .prose > * + * {
+    margin-top: 1rem;
+  }
+  .prose h2 {
+    color: var(--color-ink);
+    font-size: var(--text-display-md);
+    line-height: 32px;
+    letter-spacing: -0.96px;
+    margin-top: 2.5rem;
+  }
+  .prose h3 {
+    color: var(--color-ink);
+    font-size: var(--text-display-sm);
+    line-height: 28px;
+    letter-spacing: -0.6px;
+    margin-top: 2rem;
+  }
+  .prose h2 + *,
+  .prose h3 + * {
+    margin-top: 0.75rem;
+  }
+  .prose a {
+    color: var(--color-link);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .prose a:hover {
+    color: var(--color-link-deep);
+  }
+  .prose strong {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+  .prose ul,
+  .prose ol {
+    padding-left: 1.25rem;
+  }
+  .prose ul {
+    list-style: disc;
+  }
+  .prose ol {
+    list-style: decimal;
+  }
+  .prose li + li {
+    margin-top: 0.375rem;
+  }
+  .prose code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background-color: var(--color-canvas-soft-2);
+    padding: 0.1em 0.35em;
+    border-radius: var(--radius-xs);
+    color: var(--color-ink);
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   Project utilities — low-level helpers used across markup.
+   ---------------------------------------------------------------------------- */
+
+/* Centered page container at the brand max content width */
+@utility container-page {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 24px;
+  @media (max-width: 640px) {
+    padding-inline: 16px;
+  }
+}
+@utility container-wide {
+  width: 100%;
+  max-width: 1400px;
+  margin-inline: auto;
+  padding-inline: 24px;
+  @media (max-width: 640px) {
+    padding-inline: 16px;
+  }
+}
+
+/* The brand mesh gradient — hero atmospheric backdrop only */
+@utility mesh-gradient {
+  background-image:
+    radial-gradient(
+      at 18% 22%,
+      color-mix(in oklab, var(--color-grad-develop-start) 38%, transparent) 0px,
+      transparent 50%
+    ),
+    radial-gradient(
+      at 78% 12%,
+      color-mix(in oklab, var(--color-grad-develop-end) 32%, transparent) 0px,
+      transparent 45%
+    ),
+    radial-gradient(
+      at 62% 58%,
+      color-mix(in oklab, var(--color-grad-preview-end) 26%, transparent) 0px,
+      transparent 45%
+    ),
+    radial-gradient(
+      at 30% 70%,
+      color-mix(in oklab, var(--color-grad-preview-start) 22%, transparent) 0px,
+      transparent 50%
+    ),
+    radial-gradient(
+      at 88% 70%,
+      color-mix(in oklab, var(--color-grad-ship-end) 24%, transparent) 0px,
+      transparent 45%
+    );
+}

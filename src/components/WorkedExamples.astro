@@ -1,0 +1,102 @@
+---
+/**
+ * WorkedExamples — renders step-by-step calculation walkthroughs.
+ * Each example shows numbered steps and a highlighted result line.
+ */
+import type { WorkedExample } from '../data/calculators';
+
+interface Props {
+  examples: WorkedExample[];
+  title?: string;
+  id?: string;
+}
+const { examples, title = 'Step-by-step examples', id = 'examples' } =
+  Astro.props;
+---
+
+<section class="examples" id={id} aria-labelledby="examples-heading">
+  <div class="container-page">
+    <h2 id="examples-heading" class="examples-title">{title}</h2>
+    <div class="examples-grid">
+      {
+        examples.map((ex) => (
+          <article class="example card">
+            <h3 class="example-title">{ex.title}</h3>
+            <ol class="example-steps">
+              {ex.steps.map((step) => (
+                <li>{step}</li>
+              ))}
+            </ol>
+            <p class="example-result">
+              <span class="result-tag">Result</span>
+              {ex.result}
+            </p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .examples {
+    padding-block: 56px;
+  }
+  .examples-title {
+    font-size: var(--text-display-md);
+    line-height: 32px;
+    letter-spacing: -0.96px;
+    margin-bottom: 24px;
+  }
+  .examples-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .example {
+    padding: 24px;
+  }
+  .example-title {
+    font-size: var(--text-display-sm);
+    line-height: 28px;
+    letter-spacing: -0.5px;
+    margin-bottom: 16px;
+  }
+  .example-steps {
+    list-style: decimal;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: var(--color-body);
+    font-size: var(--text-body-sm);
+    line-height: 1.55;
+  }
+  .example-result {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-hairline);
+    font-size: var(--text-body-md);
+    font-weight: 500;
+    color: var(--color-ink);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .result-tag {
+    align-self: flex-start;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-success);
+    background-color: var(--color-link-bg-soft);
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+  }
+  @media (min-width: 720px) {
+    .examples-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>
