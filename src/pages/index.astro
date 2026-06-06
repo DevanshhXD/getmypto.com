@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/Hero.astro';
 import CalculatorCard from '../components/CalculatorCard.astro';
+import ContentSection from '../components/ContentSection.astro';
 import FAQSection from '../components/FAQSection.astro';
 import { CALCULATORS } from '../data/calculators';
 import { SITE } from '../data/site';
@@ -160,6 +161,100 @@ const features = [
       </div>
     </div>
   </section>
+
+  <ContentSection
+    id="learn"
+    eyebrow="The basics"
+    title="How PTO calculations work"
+  >
+    <p>
+      Paid time off (PTO) is the bank of paid hours you build up to take away
+      from work — for vacation, personal days, and at many companies, sick time
+      too. Most U.S. employers track it in hours and add to your balance a
+      little at a time with every paycheck. Understanding how that math works
+      makes it easy to plan a trip, time a resignation, or simply know where you
+      stand. The calculators on Get My PTO handle the arithmetic for you, but
+      here is what is happening behind the numbers.
+    </p>
+
+    <h3>How PTO accrual works</h3>
+    <p>
+      Accrual is the rate at which you earn PTO. It is your annual allowance
+      divided by the number of pay periods in a year. The number of pay periods
+      depends on how often you are paid:
+    </p>
+    <ul>
+      <li><strong>Weekly</strong> — 52 pay periods a year</li>
+      <li><strong>Bi-weekly</strong> — 26 pay periods (every two weeks)</li>
+      <li><strong>Semi-monthly</strong> — 24 pay periods (twice a month)</li>
+      <li><strong>Monthly</strong> — 12 pay periods</li>
+    </ul>
+    <p>
+      Say you get 120 hours of PTO a year and are paid bi-weekly. Your accrual
+      rate is 120 ÷ 26 = 4.62 hours per paycheck. After ten paychecks you will
+      have earned about 46 hours. Our
+      <a href="/pto-accrual-calculator">PTO accrual calculator</a> works this
+      out for every pay schedule at once, and the
+      <a href="/vacation-accrual-calculator">vacation accrual calculator</a>
+      does the same when your time off is tracked as vacation.
+    </p>
+
+    <h3>Finding your current balance</h3>
+    <p>
+      Your accrual rate tells you how fast PTO comes in, but your real balance
+      also depends on what you started with and what you have spent. The full
+      formula is: <strong>balance = carryover + earned − used</strong>. Start
+      with any hours carried over from last year, add everything you have
+      accrued so far, then subtract the PTO you have already taken or booked.
+      The <a href="/pto-calculator">PTO calculator</a> rolls all four numbers
+      into a single live balance so you can see exactly how much time off you
+      have left.
+    </p>
+
+    <h3>Converting PTO hours to days</h3>
+    <p>
+      Employers count PTO in hours, but people think in days. To convert, divide
+      your hours by the length of your workday. On a standard eight-hour day, 40
+      hours is one week off, 80 hours is two weeks, and 120 hours is three. If
+      you work four ten-hour days or twelve-hour shifts, divide by that number
+      instead — the same hours buy fewer days when each day is longer. The
+      <a href="/pto-hours-calculator">PTO hours calculator</a> converts any
+      amount in both directions and supports custom workday lengths.
+    </p>
+
+    <h3>How PTO payouts work</h3>
+    <p>
+      When you leave a job, unused PTO often converts to cash. The gross payout
+      is simply your unused hours times your hourly rate; if you are salaried,
+      divide your annual salary by 2,080 to get that rate first. So 40 unused
+      hours at $30 an hour is a $1,200 gross payout.
+    </p>
+    <h3>Taxes on a PTO payout</h3>
+    <p>
+      A payout counts as supplemental wages, so it is taxable. Employers
+      commonly withhold federal income tax at a flat 22% on supplemental pay,
+      plus Social Security, Medicare, and any state tax — which is why your
+      take-home is lower than the gross. Whether unused time has to be paid out
+      at all depends on your state and company policy: some states treat earned
+      vacation as wages that must be paid, while others allow employer-set rules.
+      The <a href="/pto-payout-calculator">PTO payout calculator</a> and the
+      <a href="/vacation-payout-calculator">vacation payout calculator</a>
+      estimate both the gross and net value, with the tax rate adjustable.
+    </p>
+
+    <h3>Which calculator should I use?</h3>
+    <p>
+      Each tool answers a different question. Reach for the
+      <a href="/pto-calculator">PTO calculator</a> to track your earned and
+      remaining balance, the accrual calculators to see how fast time off
+      builds up per paycheck, the
+      <a href="/pto-hours-calculator">hours-to-days calculator</a> to turn a
+      balance into real days off, and the payout calculators to value unused
+      time when you change jobs. You can
+      <a href="/calculators">browse all six calculators</a> in one place, and
+      every result shows the formula it used so you can check the math yourself.
+    </p>
+  </ContentSection>
 
   <FAQSection faqs={homeFaqs} title="PTO questions, answered." />
 </Layout>

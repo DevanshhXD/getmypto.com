@@ -11,7 +11,8 @@
       "Bash(npm run *)",
       "Bash(grep -o '47 hours.\\\\{0,90\\\\}' pto-hours-calculator/index.html)",
       "Bash(grep -o '47 hours.\\\\{0,90\\\\}' dist/pto-hours-calculator/index.html)",
-      "Bash(/mnt/c/Program Files/nodejs/node.exe *)"
+      "Bash(/mnt/c/Program Files/nodejs/node.exe *)",
+      "Bash($NODE *)"
     ]
   }
 }

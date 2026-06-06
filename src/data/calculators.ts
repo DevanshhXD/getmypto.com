@@ -198,7 +198,7 @@ export const CALCULATORS: Calculator[] = [
     h1: 'PTO Payout Calculator',
     metaTitle: 'PTO Payout Calculator — Cash Out & Final Paycheck',
     metaDescription:
-      'Estimate your PTO payout when you leave a job. Calculate the cash value of unused PTO hours, with an optional tax estimate for your final paycheck.',
+      'Estimate your PTO payout when you leave a job. Calculate the gross and net cash value of unused PTO hours, with an optional tax estimate for your last paycheck.',
     tagline: 'Estimate unused PTO cash-out value.',
     intro:
       'Leaving a job or cashing out PTO? Estimate the value of your unused paid time off. Enter your unused hours and pay rate to see the gross payout, an optional tax estimate, and your net take-home amount.',
@@ -374,7 +374,7 @@ export const CALCULATORS: Calculator[] = [
     h1: 'PTO Hours Calculator — Convert PTO Hours to Days',
     metaTitle: 'PTO Hours Calculator — Convert PTO Hours to Days',
     metaDescription:
-      'Convert PTO hours to days and days to hours instantly. See how many days 40, 80, 120, or 200 hours of PTO equals, with custom workday schedules.',
+      'Convert PTO hours to days and days to hours instantly. See how many days off 40, 80, 120, or 200 hours of PTO equals, with custom 8, 10, or 12-hour workdays.',
     tagline: 'Convert PTO hours into days (and back).',
     intro:
       'Convert PTO hours into days and days into hours in seconds. By default we assume an 8-hour workday, and you can set a custom schedule (10- or 12-hour shifts) to match how your employer counts a day off.',
