@@ -49,6 +49,69 @@ const num = (v: string | undefined): number => {
   return Number.isFinite(n) ? n : 0;
 };
 
+/* ---------------------------------------------------------------------------
+ * Numeric input sanitization
+ *
+ * Numeric fields render as <input type="text"> (see Field.astro — that's how we
+ * kill spinner arrows and wheel-stepping while keeping the page scrollable), so
+ * the browser enforces no numeric constraint of its own. We sanitize the value
+ * instead of blocking keystrokes: reducing whatever lands in the field — typed,
+ * pasted, autofilled, or entered on a mobile keyboard — down to a valid numeric
+ * string. This is browser-agnostic and catches paths keydown filtering misses.
+ * ------------------------------------------------------------------------- */
+
+/**
+ * Reduce an arbitrary string to a valid numeric string. Keeps digits, a single
+ * decimal point, and (when permitted) a single leading minus; drops letters,
+ * commas, underscores, scientific-notation markers, extra dots/signs, and any
+ * other stray symbols. Intermediate values like "" / "-" / "." are returned
+ * as-is so the user can keep typing — the validator treats them as not-yet-valid.
+ */
+function sanitizeNumeric(raw: string, allowNegative: boolean): string {
+  if (!raw) return '';
+  // Strip everything that isn't a digit, dot, or minus up front. This alone
+  // removes letters (incl. e/E, Infinity, NaN), commas, underscores, spaces, etc.
+  let s = raw.replace(/[^0-9.-]/g, '');
+  // Minus: keep at most one, only at the front, only where negatives are allowed.
+  const negative = allowNegative && s[0] === '-';
+  s = s.replace(/-/g, '');
+  // Decimal point: keep the first, drop any others.
+  const dot = s.indexOf('.');
+  if (dot !== -1) {
+    s = s.slice(0, dot + 1) + s.slice(dot + 1).replace(/\./g, '');
+  }
+  return negative ? `-${s}` : s;
+}
+
+/**
+ * Sanitize a numeric control's value in place, preserving the caret so editing
+ * mid-string doesn't jump the cursor. No-op when the value is already clean.
+ */
+function sanitizeControl(el: HTMLInputElement): void {
+  const allowNegative = el.hasAttribute('data-allow-negative');
+  const before = el.value;
+  const clean = sanitizeNumeric(before, allowNegative);
+  if (clean === before) return;
+  // Reposition the caret by counting how many characters survive sanitizing the
+  // text that preceded it — keeps the cursor next to the same digit it was at.
+  const caret = el.selectionStart ?? before.length;
+  const keptBeforeCaret = sanitizeNumeric(before.slice(0, caret), allowNegative).length;
+  el.value = clean;
+  try {
+    el.setSelectionRange(keptBeforeCaret, keptBeforeCaret);
+  } catch {
+    /* setSelectionRange can throw on detached nodes; the value is still fixed. */
+  }
+}
+
+/** Sanitize every numeric control in a form (e.g. once after load-time autofill). */
+function sanitizeAll(form: HTMLFormElement): void {
+  form
+    .querySelectorAll<HTMLInputElement>('[data-calc-input][data-numeric]')
+    .forEach(sanitizeControl);
+}
+
+
 /** Convert an allowance in hours/days/weeks into annual hours. */
 function toAnnualHours(amount: number, unit: string, hoursPerDay: number): number {
   switch (unit) {
@@ -347,8 +410,25 @@ function initForm(form: HTMLFormElement): void {
       shell.setAttribute('data-calc-state', 'incomplete');
     }
   };
+  // Sanitize a numeric field the instant anything lands in it — covers typing,
+  // paste, cut, drag-drop, and mobile keyboards — so the value liveRun reads is
+  // always a valid numeric string. Registered before liveRun so the cleaned
+  // value is what gets validated and computed within the same event.
+  const sanitizeOnEvent = (e: Event) => {
+    const t = e.target;
+    if (t instanceof HTMLInputElement && t.hasAttribute('data-numeric')) {
+      sanitizeControl(t);
+    }
+  };
+  form.addEventListener('input', sanitizeOnEvent);
+  form.addEventListener('change', sanitizeOnEvent);
+
   form.addEventListener('input', liveRun);
   form.addEventListener('change', liveRun);
+
+  // Browsers can autofill fields after load without firing input — sanitize any
+  // pre-populated/autofilled values once now so nothing invalid slips through.
+  sanitizeAll(form);
 
   // The first calculation fires only on submit (Calculate click or Enter).
   // Nothing is computed or displayed on page load. If required fields are

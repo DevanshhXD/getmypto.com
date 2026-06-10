@@ -54,6 +54,16 @@ const {
 // (parseFloat + min/max attributes), so nothing downstream needs type="number".
 const inputType = type === 'number' ? 'text' : type;
 
+// Because numeric fields are text inputs (above), the browser enforces no
+// numeric constraint — letters, commas, "1e3", etc. would all be accepted.
+// We mark numeric inputs with data-numeric so the shared controller knows to
+// sanitize them, and carry the field's negative-number policy alongside.
+// A leading minus is only legitimate where the business rules permit it, which
+// is exactly what `min` encodes: a field with min >= 0 can never hold a
+// negative, while an absent or negative min leaves that door open.
+const isNumeric = type === 'number';
+const allowNegative = isNumeric && (min === undefined || min < 0);
+
 // IDs for the hint and the (initially empty) validation message. Both are
 // wired into the control's aria-describedby so assistive tech announces the
 // hint normally and the error the moment the controller fills + reveals it.
@@ -87,6 +97,8 @@ const describedBy = [hintId, errorId].filter(Boolean).join(' ');
           step={step}
           inputmode={inputmode as any}
           data-calc-input
+          data-numeric={isNumeric ? '' : undefined}
+          data-allow-negative={allowNegative ? '' : undefined}
           required={required || undefined}
           aria-required={required ? 'true' : undefined}
           aria-describedby={describedBy}

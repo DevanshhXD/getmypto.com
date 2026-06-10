@@ -1,6 +1,12 @@
 name = "getmypto"
 compatibility_date = "2026-06-07"
 
+# Serve only on the custom domain (getmypto.com). Disable the public
+# *.workers.dev endpoint and per-deployment preview URLs so there's no
+# duplicate copy of the site reachable outside the main domain.
+workers_dev = false
+preview_urls = false
+
 [assets]
 directory = "./dist"
 not_found_handling = "404-page"
